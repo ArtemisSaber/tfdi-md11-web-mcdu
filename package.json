@@ -1,6 +1,6 @@
 {
   "name": "tfdi-md11-web-mcdu",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A browser MCDU for the TFDi MD-11 in MSFS 2024: shows the captain's, centre or first officer's MCDU and presses its keys over SimConnect, from any device on the network",
   "homepage": "https://artemissaber.github.io/tfdi-md11-web-mcdu/",
   "repository": {

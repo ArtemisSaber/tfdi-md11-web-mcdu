@@ -1,6 +1,6 @@
 // The settings page: each control writes its setting to localStorage at once (see common.js). An MCDU page open in
 // another tab applies the change through the storage event; one in this tab reads the settings when it loads.
-import { DEFAULT_BRIDGE, PREFIX, SCREEN_MARGIN, bridgeInit, bridgeLabel, bridgeURL, servedByBridge, store } from './common.js';
+import { DEFAULT_BRIDGE, PREFIX, SCREEN_MARGIN, bridgeInit, bridgeLabel, bridgeURL, browserBlocks, servedByBridge, store } from './common.js';
 import { createCrt } from './crt.js';
 
 const $ = s => document.querySelector(s);
@@ -71,11 +71,23 @@ brt.addEventListener('change', () => saved(`brightness ${$('#brt-value').textCon
 const bridgeInput = $('#bridge'), bridgeState = $('#bridge-state');
 let own = false;
 
-function state(cls, text) {
+function state(cls, text, link) {
     bridgeState.className = cls;
     bridgeState.textContent = text;
+    if (link) {
+        const a = document.createElement('a');
+        a.href = link.href;
+        a.textContent = link.text;
+        bridgeState.append(' ', a);
+    }
 }
 async function test(base) {
+    if (browserBlocks(base)) {
+        state('bad', `This browser doesn't let a secure (https) page like this one reach the bridge at ${bridgeLabel(base)}, `
+            + 'which uses plain http. Chrome and Edge allow it; Firefox and Safari don\'t. Use the MCDU from the bridge itself:',
+        { href: base, text: `open ${bridgeLabel(base)}` });
+        return;
+    }
     state('', `Testing ${base ? bridgeLabel(base) : location.host}…`);
     try {
         const r = await fetch(`${base}api/state`, bridgeInit(base, { cache: 'no-store' }));

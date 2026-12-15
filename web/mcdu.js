@@ -1,5 +1,5 @@
 // The web MCDU: builds the panel, shows the screen from the server's event stream, sends key presses.
-import { DEFAULT_BRIDGE, PREFIX, SCREEN_MARGIN, bridgeInit, bridgeLabel as label, bridgeURL, servedByBridge, store } from './common.js';
+import { DEFAULT_BRIDGE, PREFIX, SCREEN_MARGIN, bridgeInit, bridgeLabel as label, bridgeURL, browserBlocks, servedByBridge, store } from './common.js';
 import { createCrt } from './crt.js';
 
 const ROWS = 14, COLS = 24;
@@ -179,6 +179,7 @@ function render() {
     }
     // no screen to show: say why, on the screen itself, dimmed
     const why = !bridge ? 'CONNECTING'
+        : blocked ? 'BROWSER BLOCKS BRIDGE'
         : !streamUp ? 'NO CONNECTION TO BRIDGE'
         : !simStatus || simStatus.sim !== 'connected' ? 'WAITING FOR SIM'
         : 'WAITING FOR MD-11';
@@ -186,6 +187,7 @@ function render() {
     const lines = Array(ROWS).fill(' '.repeat(COLS)), large = Array(ROWS).fill('0'.repeat(COLS));
     lines[6] = centre(why); large[6] = '1'.repeat(COLS);
     lines[8] = centre(`${SIDE_NAMES[side]} MCDU`);
+    if (blocked) { lines[10] = centre('TAP THE STATUS ABOVE'); lines[11] = centre('TO OPEN THE BRIDGE PAGE'); }
     crt.draw(lines, large, { dim: true });
     canvas.setAttribute('aria-label', `${SIDE_NAMES[side]} MCDU: ${why.toLowerCase()}`);
 }
@@ -205,6 +207,7 @@ function showStatus() {
     const st = $('#status'), text = $('#status-text');
     st.className = '';
     if (!bridge) { text.textContent = 'Connecting…'; }
+    else if (blocked) { st.classList.add('bad'); text.textContent = `This browser blocks this page from the bridge at ${bridgeLabel()} (tap for the fix)`; }
     else if (!streamUp) { st.classList.add('bad'); text.textContent = `Bridge ${bridgeLabel()} not reachable, retrying… (tap to change)`; }
     else if (!simStatus || simStatus.sim !== 'connected') { st.classList.add('warn'); text.textContent = 'Sim not running, waiting…'; }
     else if (!simStatus.mcdu) { st.classList.add('warn'); text.textContent = 'Sim connected · waiting for the MD-11'; }
@@ -226,6 +229,7 @@ function toast(msg, ms = 3500) {
 // The bridge (md11-web-mcdu, on the sim PC) talks to MSFS. Served by a bridge, the page uses that one. Hosted
 // elsewhere (GitHub Pages), it uses the address given in ?bridge= or in the connect panel, kept in localStorage.
 let bridge = null;                 // { base: '' (this page's own bridge) or 'http://host:port/', own: bool }
+let blocked = false;               // the browser won't let this page reach that bridge (see browserBlocks)
 const bridgeLabel = () => bridge.own ? location.host : label(bridge.base);
 const api = p => `${bridge.base}api/${p}`;
 const requestInit = init => bridgeInit(bridge.base, init);
@@ -295,8 +299,10 @@ function useBridge(b) {
     simStatus = null;
     for (const k of Object.keys(screens)) delete screens[k];
     queue.length = 0;
+    blocked = !b.own && browserBlocks(b.base);
     showStatus(); render();
-    openStream();
+    if (!blocked) openStream();
+    else { streamAbort?.abort(); clearTimeout(retryTimer); }   // it would only fail, every 2 seconds
 }
 
 // ---------- connect panel ----------
@@ -315,6 +321,17 @@ function showConnectState() {
     $('#connect-hosted').hidden = bridge.own;
     const st = $('#connect-state');
     st.className = streamUp ? 'ok' : 'bad';
+    const direct = $('#connect-blocked');
+    direct.hidden = !blocked;
+    if (blocked) {
+        st.textContent = `This browser doesn't let a secure (https) page like this one reach the bridge at ${bridgeLabel()}, `
+            + 'which uses plain http. Chrome and Edge allow it; Firefox and Safari don\'t. Open the MCDU from the bridge '
+            + 'itself instead: it\'s the same MCDU (its settings are kept separately).';
+        $('#open-direct').href = `${bridge.base}?side=${side}`;
+        $('#open-direct').textContent = `Open the MCDU at ${bridgeLabel()}`;
+        $('#connect-tip').hidden = true;
+        return;
+    }
     st.textContent = bridge.own
         ? `This page comes from the bridge at ${location.host}${streamUp ? ': connected.' : ', which isn\'t answering.'}`
         : streamUp ? `Connected to the bridge at ${bridgeLabel()}.`
@@ -360,6 +377,7 @@ async function pump() {
 }
 
 function press(key) {
+    if (blocked) { toast('Key not sent: this browser blocks this page from the bridge'); showConnect(true); return; }
     queue.push({ side, key });
     pump();
 }

@@ -20,7 +20,7 @@ Unofficial and free; not made by or affiliated with TFDi Design.
    The hosted page can't always reach the bridge:
    - **On the sim PC:** it reaches `localhost` in every browser.
    - **Chrome and Edge on another device:** the browser asks to allow access to devices on your local network. Allow it.
-   - **Safari (iPad, iPhone) and Firefox on another device:** they may block a secure web page from talking to a plain-HTTP device at home. Use the bridge's own page there.
+   - **Safari (iPad, iPhone) and Firefox on another device:** they block a secure web page from talking to a plain-HTTP device at home ("mixed content"). The hosted page knows this. It says so on the screen and offers a button that opens the bridge's own page, which is the same MCDU. `localhost` on the sim PC works in every browser.
 
    The connect panel links to the bridge's own page when it can't connect. `?bridge=192.168.1.20:8311` in the hosted page's address connects straight away.
 

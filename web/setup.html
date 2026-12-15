@@ -86,6 +86,9 @@ node bin/md11-web-mcdu.mjs</pre>
       allows the bridge on private networks. On Linux with UFW:
       <code>sudo ufw allow from 192.168.1.0/24 to any port 8311 proto tcp</code>. In Safari or Firefox, open the
       bridge's own address instead (see above).</td></tr>
+    <tr><td>BROWSER BLOCKS BRIDGE</td><td>Firefox and Safari don't let this secure (https) page reach the bridge's
+      plain-http address on your network. Tap the status at the top, then <b>Open the MCDU at …</b>: the bridge's own
+      page is the same MCDU. Or use Chrome or Edge, which ask to allow local network access instead.</td></tr>
     <tr><td>WAITING FOR SIM</td><td>The bridge runs but can't reach MSFS. Start the sim. The bridge keeps trying.</td></tr>
     <tr><td>WAITING FOR MD-11</td><td>The sim is running, but there's no MD-11 loaded yet. Load a flight with it.</td></tr>
     <tr><td>Key not sent</td><td>The bridge lost the sim or the MD-11, or the network dropped. It will reconnect.</td></tr>

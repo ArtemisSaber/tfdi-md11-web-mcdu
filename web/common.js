@@ -33,10 +33,19 @@ export const bridgeLabel = base => base.replace(/^http:\/\//, '').replace(/\/$/,
 export function bridgeInit(base, init = {}) {
     if (base && location.protocol === 'https:') {
         const u = new URL(base);
-        const loopback = u.hostname === 'localhost' || u.hostname === '[::1]' || u.hostname.startsWith('127.');
-        if (u.protocol === 'http:' && !loopback) init.targetAddressSpace = 'local';
+        if (u.protocol === 'http:' && !isLoopback(u.hostname)) init.targetAddressSpace = 'local';
     }
     return init;
+}
+const isLoopback = host => host === 'localhost' || host === '[::1]' || host.startsWith('127.');
+
+// Will this browser refuse to let this page reach the bridge at base? Firefox and Safari block a secure (https) page
+// from plain-http addresses on the local network ("mixed content"). Chromium browsers (they have
+// navigator.userAgentData) allow it once the user allows local network access. localhost is fine everywhere.
+export function browserBlocks(base) {
+    if (!base || location.protocol !== 'https:') return false;
+    const u = new URL(base);
+    return u.protocol === 'http:' && !isLoopback(u.hostname) && !navigator.userAgentData;
 }
 
 // Did a bridge serve this page? (It answers api/state with JSON; GitHub Pages doesn't.)
