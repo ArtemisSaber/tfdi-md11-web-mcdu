@@ -316,3 +316,26 @@ body.full.bar-open #bar-tab { opacity: 0; pointer-events: none; }
 }
 .plate .screw.top { top: calc(var(--u) * 1.15); }
 .plate .screw.bottom { bottom: calc(var(--u) * 1.15); }
+
+/* ---------- the 3D panel (panel3d.js) ----------
+   WebGL draws the face, the keys, the knob, the fasteners and the plates on a canvas under everything else. While it
+   does (body.p3d), the page stops drawing those itself and keeps what's printed or behind glass: the legends, the
+   screen and the lamps. */
+.mcdu { isolation: isolate; }
+.panel3d { position: absolute; inset: calc(var(--u) * -1.5); width: calc(100% + var(--u) * 3); height: calc(100% + var(--u) * 3);
+  z-index: -1; pointer-events: none; }
+body.p3d .mcdu .key, body.p3d .mcdu .key.down { background: none; box-shadow: none; transform: none; transition: none; }
+body.p3d .mcdu .key.char::before, body.p3d .mcdu .key.round::before { display: none; }
+body.p3d .mcdu .dzus { background: none; box-shadow: none; }
+body.p3d .mcdu .dzus::after { display: none; }
+body.p3d .mcdu .knob, body.p3d .mcdu .knob:active { background: none; box-shadow: none; transform: none; }
+body.p3d .mcdu .knob-cell::after { background: none; }
+body.p3d .mcdu .plate { background: none; box-shadow: none; }
+body.p3d .mcdu .plate .screw { visibility: hidden; }
+body.p3d .mcdu .screen { box-shadow: inset 0 0 calc(var(--u) * 3) calc(var(--u) * .4) #000d; }
+/* the legends and lamp windows sit on raised parts, which the 3D view shows a little higher (panel3d.js sets these) */
+body.p3d .mcdu .key > span, body.p3d .mcdu .key > svg, body.p3d .mcdu .lsk::after, body.p3d .mcdu .key.marked::after {
+  transform: translateY(calc(var(--lift, 0px) * -1)); }
+body.p3d .mcdu .key.char > span, body.p3d .mcdu .key.round > span { transform: translateY(calc(var(--lift-dish, 0px) * -1)); }
+body.p3d .mcdu .key.down { --lift: var(--lift-down); --lift-dish: var(--lift-dish-down); }
+body.p3d .mcdu .plate .window { transform: translateY(calc(var(--lift-plate, 0px) * -1)); }

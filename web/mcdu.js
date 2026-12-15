@@ -537,12 +537,25 @@ document.addEventListener('pointerdown', e => {
 });
 onFullscreen();
 
+// ---------- the 3D panel ----------
+// panel3d.js and three.js load only when the 3D panel is on; until then, and without WebGL, the flat panel shows.
+let panel3d = null, panelLoad = null;
+function setPanel(mode) {
+    if (mode !== '3d') { panel3d?.stop(); panel3d = null; return; }
+    if (panel3d || panelLoad) return;
+    panelLoad = import('./panel3d.js')
+        .then(m => { if (store.get('panel') === '3d' && !panel3d) panel3d = m.createPanel3d(mcdu); })
+        .catch(e => console.warn('3D panel:', e))
+        .finally(() => { panelLoad = null; });
+}
+
 // Settings changed on the settings page (settings.html): in another tab, or in this one before coming back to a
 // page the browser kept in its back/forward cache. Apply what changed.
 function applySettings() {
     if (crt.font !== store.get('font')) { crt.setFont(store.get('font')); render(); }
     crt.setTube(store.get('tube') === 'on');
     if (layoutSelect.value !== store.get('layout')) { layoutSelect.value = store.get('layout'); fit(); }
+    setPanel(store.get('panel'));
     const b = Number(store.get('brt')) || 1;
     if (b !== brt) { brt = b; applyBrt(); }
     const base = store.get('bridge') || DEFAULT_BRIDGE;
@@ -554,6 +567,7 @@ addEventListener('pageshow', e => { if (e.persisted) applySettings(); });
 setSide(side);
 showStatus();
 fit();
+setPanel(store.get('panel'));
 findBridge().then(b => {
     useBridge(b);
     // a hosted page that can't reach its bridge after a moment: show how to connect

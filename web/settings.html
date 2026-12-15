@@ -48,6 +48,17 @@
     <p class="fine" id="tube-note" hidden>This browser can't draw the CRT effect (it needs WebGL), so the screen is flat.</p>
   </section>
 
+  <section aria-labelledby="h-panel">
+    <h2 id="h-panel">Panel</h2>
+    <div class="choices" role="radiogroup" aria-labelledby="h-panel">
+      <label class="choice"><input type="radio" name="panel" value="3d"><b><i class="check"></i>3D</b>
+        <span>Raised keys and knob, lit from above, with shadows, seen as from the pilot's seat.</span></label>
+      <label class="choice"><input type="radio" name="panel" value="flat"><b><i class="check"></i>Flat</b>
+        <span>A drawing of the panel. Lighter work for old or slow devices.</span></label>
+    </div>
+    <p class="fine" id="panel-note" hidden>This browser can't draw the 3D panel (it needs WebGL), so the panel is flat.</p>
+  </section>
+
   <section aria-labelledby="h-brt">
     <h2 id="h-brt">Screen brightness</h2>
     <div class="range">

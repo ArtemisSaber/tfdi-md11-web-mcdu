@@ -38,6 +38,7 @@ if (document.fonts) document.fonts.ready.then(redraw);   // the fallback font, f
 const NAMES = {
     font: { raster: 'raster font', vector: 'vector font' },
     tube: { on: 'CRT effect', off: 'flat screen' },
+    panel: { '3d': '3D panel', flat: 'flat panel' },
     layout: { auto: 'automatic layout', tall: 'MCDU layout', wide: 'side-by-side layout', screen: 'screen-only layout' },
     side: { L: 'CAPT MCDU', C: 'CTR MCDU', R: 'F/O MCDU' },
 };
@@ -57,6 +58,11 @@ function showTube() {
     for (const p of previews) p.crt.setTube(store.get('tube') === 'on');
 }
 if (previews.length && !previews[0].crt.tubeAvailable) $('#tube-note').hidden = false;
+// the 3D panel needs WebGL too
+try {
+    const c = document.createElement('canvas');
+    if (!(c.getContext('webgl2') || c.getContext('webgl'))) $('#panel-note').hidden = false;
+} catch { $('#panel-note').hidden = false; }
 
 // ---------- brightness ----------
 const brt = $('#brt');

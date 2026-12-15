@@ -66,7 +66,7 @@ The `md11-mcdu.local` name uses mDNS (UDP port 5353, to 224.0.0.251). UFW's stan
 - **BRT knob:** tap it, or scroll on it, to dim this page's screen. It doesn't change the cockpit.
 - **Lamps:** DSPY, FAIL, MSG and OFST light as in the cockpit.
 - **Full screen (⛶):** the MCDU fills the whole screen and the top bar slides away. The tab at the top edge brings the bar back for a few seconds. Safari on iPhone can't show pages full screen, so there the button explains *Add to Home Screen*; opened from its icon, the MCDU runs without the browser bars and also hides the bar behind the tab.
-- **Settings (⚙):** the settings page (`web/settings.html`) picks the screen font, *raster* (dot matrix) or *vector* (smooth strokes), with a live preview of each, and the screen effect, *CRT* or *flat*. It also sets the brightness, the layout, the MCDU to open with and the bridge address, and can test the connection. Settings are kept in the browser, and an MCDU open in another tab follows changes at once.
+- **Settings (⚙):** the settings page (`web/settings.html`) picks the screen font, *raster* (dot matrix) or *vector* (smooth strokes), with a live preview of each, the screen effect, *CRT* or *flat*, and the panel, *3D* or *flat*. It also sets the brightness, the layout, the MCDU to open with and the bridge address, and can test the connection. Settings are kept in the browser, and an MCDU open in another tab follows changes at once.
 
 Keyboard, with the page focused:
 
@@ -95,13 +95,17 @@ Keyboard, with the page focused:
   - **Lower contrast:** a dark green black level instead of pure black, and a vignette.
 
   Without WebGL, or with the *flat* setting, the characters are drawn straight onto black. The annunciators show only when lit, in amber.
+- **3D panel (the default):** `web/panel3d.js` draws the hardware with WebGL ([three.js](https://threejs.org), MIT license) on a canvas under the page: the face, the keys with their dished tops, the knurled BRT knob, the fasteners, the annunciator plates and screws. A flood light above the unit casts soft shadows, and the glossy parts reflect a dim cockpit. Each part is built from the size and position of the page element above it, which stays what you touch and keeps the printed legends, the screen and the lamps.
+  - **The view:** as from the pilot's seat, a little from below the unit's top edge. An oblique projection shows each raised part shifted up by its height, so you see the front of every key and a pressed key sinks. The face itself stays exactly where the page has it, so touch lines up.
+  - **Loading:** three.js loads only when the 3D panel is on. Without WebGL, or with the *flat* setting, the CSS drawing shows.
+  - **The three.js file:** `web/three.min.js` holds only the parts `panel3d.js` imports, minified, with three.js's license on top. `npm run vendor` rebuilds it after its imports change; a test checks that it's up to date.
 - **Keys:** the server writes the key's event ID to `L:CEVENT`, as the cockpit buttons do: `BUTTON_DOWN`, then `BUTTON_UP` = DOWN + 1. Before each write, it waits until the aircraft has consumed the previous event. The IDs are the ones in the aircraft's cockpit behaviour files. `test/cockpit.test.mjs` checks all 207 against an installed MD-11. Captain: LSK 1L = 81925 … CLR = 82063. First officer: captain + 142. Centre: its own range, A = 69905 … LSK 6R = 70041.
 - **Browser link:**
   - **Screens:** they reach the browser as Server-Sent Events (`GET /api/events`). The page reads them with `fetch`, so a request can say it's going to the local network (Chrome's `targetAddressSpace`).
   - **Keys:** each press is a JSON POST to `/api/press`, sent one request at a time so they stay in order.
   - **State:** `GET /api/state` returns everything as one JSON object.
   - **Which bridge:** a page served by a bridge uses that bridge. The hosted page uses the address from `?bridge=` or from its connect panel, kept in the browser.
-- **The page is static:** `web/` is plain files with no build step. The Pages workflow publishes it on every push to `main` that changes it.
+- **The page is static:** `web/` is plain files with no build step (`web/three.min.js` is built once and kept in the repository). The Pages workflow publishes it on every push to `main` that changes it.
 - **Windows .exe:** `npm run exe` builds `dist/md11-web-mcdu.exe`, a Node.js single-executable application with the page's files inside. It works on Linux or macOS as well. The Release workflow builds it for each `v*` tag and attaches it to the GitHub release.
 
 Key presses go out one after another, about 150 ms each, so fast typing queues up for a moment. Other SimConnect tools that write `L:CEVENT` share it with this server.
