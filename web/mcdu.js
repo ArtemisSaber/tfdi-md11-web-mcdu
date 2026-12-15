@@ -1,4 +1,5 @@
 // The web MCDU: builds the panel, shows the screen from the server's event stream, sends key presses.
+import { DEFAULT_BRIDGE, PREFIX, bridgeInit, bridgeLabel as label, bridgeURL, servedByBridge, store } from './common.js';
 import { createCrt } from './crt.js';
 
 const ROWS = 14, COLS = 24;
@@ -24,10 +25,6 @@ const el = (tag, cls, text) => {
     if (cls) e.className = cls;
     if (text !== undefined) e.textContent = text;
     return e;
-};
-const store = {
-    get: (k, d) => { try { return localStorage.getItem('md11mcdu.' + k) ?? d; } catch { return d; } },
-    set: (k, v) => { try { localStorage.setItem('md11mcdu.' + k, v); } catch { /* private mode */ } },
 };
 
 // ---------- build the panel ----------
@@ -65,7 +62,10 @@ const screen = el('div', 'screen');
 const canvas = el('canvas', 'crt');
 canvas.setAttribute('role', 'img');
 screen.append(canvas);
-const crt = createCrt(canvas, { cols: COLS, rows: ROWS, fallbackFont: getComputedStyle(document.documentElement).getPropertyValue('--mono') || 'monospace' });
+const crt = createCrt(canvas, {
+    cols: COLS, rows: ROWS, font: store.get('font'),
+    fallbackFont: getComputedStyle(document.documentElement).getPropertyValue('--mono') || 'monospace',
+});
 
 // quarter-turn fasteners holding the unit in the pedestal; the slot angles are just how they happened to stop
 const fastener = (cls, angle) => {
@@ -160,7 +160,7 @@ mcdu.append(lsks('L'), screen, lsks('R'), lamps(['DSPY', 'FAIL']), keys, lamps([
 
 // ---------- state ----------
 const params = new URLSearchParams(location.search);
-let side = (params.get('side') || store.get('side', 'L')).toUpperCase();
+let side = (params.get('side') || store.get('side')).toUpperCase();
 if (!SIDE_NAMES[side]) side = 'L';
 const screens = {};
 let simStatus = null, streamUp = false;
@@ -223,42 +223,16 @@ function toast(msg) {
 // ---------- bridge ----------
 // The bridge (md11-web-mcdu, on the sim PC) talks to MSFS. Served by a bridge, the page uses that one. Hosted
 // elsewhere (GitHub Pages), it uses the address given in ?bridge= or in the connect panel, kept in localStorage.
-const DEFAULT_PORT = 8311;
 let bridge = null;                 // { base: '' (this page's own bridge) or 'http://host:port/', own: bool }
-
-function bridgeURL(text) {
-    let t = String(text || '').trim();
-    if (!t) return null;
-    if (!/^https?:\/\//i.test(t)) t = `http://${t}`;
-    let u;
-    try { u = new URL(t); } catch { return null; }
-    if (!/^https?:\/\/(\[[^\]]+\]|[^/:]+):\d+/i.test(t)) u.port = String(DEFAULT_PORT);
-    return `${u.origin}/`;
-}
-const bridgeLabel = () => bridge.own ? location.host : bridge.base.replace(/^http:\/\//, '').replace(/\/$/, '');
+const bridgeLabel = () => bridge.own ? location.host : label(bridge.base);
 const api = p => `${bridge.base}api/${p}`;
-
-// Chrome lets a secure page reach a plain-http bridge elsewhere on the local network once the user allows local
-// network access; targetAddressSpace says that's where the request goes (other browsers ignore it).
-function requestInit(init = {}) {
-    if (!bridge.own && location.protocol === 'https:') {
-        const u = new URL(bridge.base);
-        const loopback = u.hostname === 'localhost' || u.hostname === '[::1]' || u.hostname.startsWith('127.');
-        if (u.protocol === 'http:' && !loopback) init.targetAddressSpace = 'local';
-    }
-    return init;
-}
+const requestInit = init => bridgeInit(bridge.base, init);
 
 async function findBridge() {
     const asked = bridgeURL(params.get('bridge'));
     if (asked) { store.set('bridge', asked); return { base: asked, own: false }; }
-    if (location.protocol.startsWith('http')) {
-        try {   // is this page served by a bridge?
-            const r = await fetch('api/state', { cache: 'no-store' });
-            if (r.ok && (r.headers.get('content-type') || '').startsWith('application/json')) return { base: '', own: true };
-        } catch { /* not a bridge */ }
-    }
-    return { base: store.get('bridge', `http://localhost:${DEFAULT_PORT}/`), own: false };
+    if (await servedByBridge()) return { base: '', own: true };
+    return { base: store.get('bridge') || DEFAULT_BRIDGE, own: false };
 }
 
 // The event stream, read with fetch (unlike EventSource, fetch can say where the request goes; see requestInit).
@@ -432,7 +406,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- brightness (this page only) ----------
-let brt = Number(store.get('brt', '1')) || 1;
+let brt = Number(store.get('brt')) || 1;
 const applyBrt = () => document.documentElement.style.setProperty('--brt', String(brt));
 applyBrt();
 const knob = $('.knob');
@@ -448,7 +422,7 @@ knob.addEventListener('wheel', e => {
 
 // ---------- layout and size ----------
 const layoutSelect = $('#layout');
-layoutSelect.value = store.get('layout', 'auto');
+layoutSelect.value = store.get('layout');
 const stage = $('#stage');
 const LAYOUT_CLASS = { tall: '', wide: 'wide', screen: 'screen-only' };
 const designSize = {};
@@ -497,6 +471,19 @@ fs.addEventListener('click', () => {
     if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
     fs.blur();
 });
+
+// Settings changed on the settings page (settings.html): in another tab, or in this one before coming back to a
+// page the browser kept in its back/forward cache. Apply what changed.
+function applySettings() {
+    if (crt.font !== store.get('font')) { crt.setFont(store.get('font')); render(); }
+    if (layoutSelect.value !== store.get('layout')) { layoutSelect.value = store.get('layout'); fit(); }
+    const b = Number(store.get('brt')) || 1;
+    if (b !== brt) { brt = b; applyBrt(); }
+    const base = store.get('bridge') || DEFAULT_BRIDGE;
+    if (bridge && !bridge.own && base !== bridge.base) useBridge({ base, own: false });
+}
+addEventListener('storage', e => { if (e.key === null || e.key.startsWith(PREFIX)) applySettings(); });
+addEventListener('pageshow', e => { if (e.persisted) applySettings(); });
 
 setSide(side);
 showStatus();

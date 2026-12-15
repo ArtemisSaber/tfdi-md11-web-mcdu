@@ -1,0 +1,62 @@
+/* The setup and settings pages (not the MCDU itself). */
+:root { color-scheme: dark; --sans: "Helvetica Neue", Arial, "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
+        --mono: "DejaVu Sans Mono", Menlo, "SF Mono", Consolas, "Roboto Mono", monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0c0d0f; color: #d9dde2; font: 15px/1.55 var(--sans); }
+main { max-width: 760px; margin: 0 auto; padding: 24px max(18px, env(safe-area-inset-left)) 48px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+h1 { font-size: 24px; margin: 0; color: #fff; }
+h2 { font-size: 18px; margin: 34px 0 8px; color: #fff; }
+h3 { font-size: 15px; margin: 20px 0 6px; color: #fff; }
+p, li { color: #c3c8ce; }
+a { color: #8ab4ff; }
+code, kbd { font: 13.5px/1.4 var(--mono); background: #181b1f; border: 1px solid #262a30; border-radius: 5px; padding: 1px 6px; color: #fff; }
+pre { font: 13.5px/1.5 var(--mono); background: #141619; border: 1px solid #262a30; border-radius: 8px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; }
+ol, ul { padding-left: 22px; }
+li { margin: 6px 0; }
+.back { font-size: 14px; }
+.lead { font-size: 16px; color: #d9dde2; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+.card { background: #15181b; border: 1px solid #262a30; border-radius: 10px; padding: 14px 16px; }
+.card h3 { margin-top: 0; }
+.button { display: inline-block; background: #2f5ea8; color: #fff; text-decoration: none; font-weight: 600; border-radius: 7px; padding: 9px 16px; margin: 4px 0; }
+.button:hover { background: #3a6dbd; }
+.note { background: #1b1a14; border: 1px solid #3a3420; border-radius: 8px; padding: 10px 14px; color: #e2d7b5; }
+.note p { color: inherit; margin: 0; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+td { border-top: 1px solid #23272c; padding: 8px 8px 8px 0; vertical-align: top; color: #c3c8ce; }
+td:first-child { white-space: nowrap; font: 13px/1.5 var(--mono); color: #7df08f; padding-right: 16px; }
+footer { margin-top: 40px; font-size: 13px; color: #7d848c; }
+
+/* settings page */
+.lead + .saved { margin-top: -6px; }
+.saved { font-size: 13px; color: #8fe0a0; min-height: 1.4em; transition: opacity .4s; }
+section { margin-top: 30px; }
+section h2 { margin-top: 0; }
+.fine { font-size: 13px; color: #8d949c; }
+.fonts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.font-card, .choice { position: relative; display: block; background: #15181b; border: 1px solid #262a30; border-radius: 10px;
+  padding: 12px 14px 12px; cursor: pointer; }
+.font-card:hover, .choice:hover { border-color: #3a4048; }
+.font-card:has(input:checked), .choice:has(input:checked) { border-color: #3f7be0; box-shadow: 0 0 0 1px #3f7be0; }
+.font-card input, .choice input { position: absolute; opacity: 0; pointer-events: none; }
+.font-card:has(input:focus-visible), .choice:has(input:focus-visible) { outline: 2px solid #6aa8ff; outline-offset: 2px; }
+.font-card canvas { display: block; width: 100%; aspect-ratio: 73.44 / 23.4; border-radius: 8px; margin-bottom: 10px;
+  background: radial-gradient(ellipse 80% 75% at 50% 45%, #0c120e 0%, #070a08 60%, #030404 100%);
+  box-shadow: inset 0 0 12px #000; }
+.font-card b, .choice b { display: block; color: #fff; }
+.font-card span, .choice span { display: block; font-size: 13.5px; color: #aeb4bb; margin-top: 2px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.check { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #59616b; vertical-align: -3px; margin-right: 8px; }
+:checked ~ b .check, :checked + .check { border-color: #3f7be0; background: radial-gradient(circle, #6aa8ff 0 35%, transparent 40%); }
+.range { display: flex; align-items: center; gap: 14px; }
+.range input { flex: 1; max-width: 360px; accent-color: #3f7be0; }
+.range output { font: 14px/1 var(--mono); color: #fff; min-width: 4ch; }
+form.row { display: flex; gap: 8px; flex-wrap: wrap; }
+form.row input { flex: 1; min-width: 200px; font: 15px/1.2 var(--mono); color: #fff; background: #0c0d0f; border: 1px solid #2f343a; border-radius: 7px; padding: 9px 11px; }
+form.row input:focus { outline: 2px solid #3f6fb5; outline-offset: 0; }
+button.action { font: 600 14px/1 var(--sans); color: #fff; background: #2f5ea8; border: 0; border-radius: 7px; padding: 10px 16px; cursor: pointer; }
+button.action:hover { background: #3a6dbd; }
+button.quiet { font: 600 14px/1 var(--sans); color: #f2a19b; background: #241615; border: 1px solid #4a2724; border-radius: 7px; padding: 9px 14px; cursor: pointer; }
+#bridge-state.ok { color: #8fe0a0; }
+#bridge-state.bad { color: #f2a19b; }

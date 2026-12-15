@@ -61,6 +61,7 @@ sudo ufw allow from 192.168.1.0/24 to any port 8311 proto tcp
 - **Layout:** *MCDU* is the real panel's shape. *Side by side* puts the keys next to the screen for a landscape tablet or a second monitor. *Screen only* shows the display and line select keys. *Auto* picks MCDU or side by side to fit the window.
 - **BRT knob:** tap it, or scroll on it, to dim this page's screen. It doesn't change the cockpit.
 - **Lamps:** DSPY, FAIL, MSG and OFST light as in the cockpit.
+- **Settings (⚙):** the settings page (`web/settings.html`) picks the screen font, *raster* (dot matrix) or *vector* (smooth strokes), with a live preview of each. It also sets the brightness, the layout, the MCDU to open with and the bridge address, and can test the connection. Settings are kept in the browser, and an MCDU open in another tab follows changes at once.
 
 Keyboard, with the page focused:
 
@@ -76,7 +77,11 @@ Keyboard, with the page focused:
 ## How it works
 
 - **Screen:** the MD-11 publishes its three MCDU screens in the SimConnect client data area `MD11MCDU`. Each MCDU has one 1012-byte block, in the order L, C, R. A block holds 4 lamp bools (DSPY, FAIL, MSG, OFST), then 14 × 24 cells of `{ uint16 UTF-16 character, uint8 large font }`. The data has no colour; the cockpit screen is all green too. The server asks for the area every visual frame, but only when it has changed (`ON_SET` never delivers). It also reads it once every 10 s to notice when the MD-11 goes away.
-- **Look:** the page is its own drawing of the real unit, made in CSS: a slate-grey face with quarter-turn fasteners, black keys with white legends, an ivory BRT knob. The screen is a canvas. Its characters are a 7 × 9 dot-matrix font made for this project (`web/crt.js`). The dots are bold like a CRT raster, snapped to whole screen pixels and drawn with a phosphor glow, so the screen looks the same on every device. Characters that font lacks fall back to the browser's monospace font. The annunciators show only when lit, in amber.
+- **Look:** the page is its own drawing of the real unit, made in CSS: a slate-grey face with quarter-turn fasteners, black keys with white legends, an ivory BRT knob. The screen is a canvas, drawn in one of two fonts made for this project (`web/crt.js`), with the same characters:
+  - **Raster (the default):** a 7 × 9 dot-matrix font. The dots are bold like a CRT raster, snapped to whole screen pixels and drawn with a phosphor glow, so the screen looks the same on every device.
+  - **Vector:** a stroke font, drawn as glowing lines with round ends.
+
+  Both fonts slash the zero. Characters a font lacks fall back to the browser's monospace font. The annunciators show only when lit, in amber.
 - **Keys:** the server writes the key's event ID to `L:CEVENT`, as the cockpit buttons do: `BUTTON_DOWN`, then `BUTTON_UP` = DOWN + 1. Before each write, it waits until the aircraft has consumed the previous event. The IDs are the ones in the aircraft's cockpit behaviour files. `test/cockpit.test.mjs` checks all 207 against an installed MD-11. Captain: LSK 1L = 81925 … CLR = 82063. First officer: captain + 142. Centre: its own range, A = 69905 … LSK 6R = 70041.
 - **Browser link:**
   - **Screens:** they reach the browser as Server-Sent Events (`GET /api/events`). The page reads them with `fetch`, so a request can say it's going to the local network (Chrome's `targetAddressSpace`).

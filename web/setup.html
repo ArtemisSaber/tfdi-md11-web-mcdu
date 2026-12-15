@@ -6,36 +6,7 @@
 <meta name="theme-color" content="#111315">
 <title>MD-11 MCDU · Setup</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<style>
-  :root { color-scheme: dark; --sans: "Helvetica Neue", Arial, "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
-          --mono: "DejaVu Sans Mono", Menlo, "SF Mono", Consolas, "Roboto Mono", monospace; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #0c0d0f; color: #d9dde2; font: 15px/1.55 var(--sans); }
-  main { max-width: 760px; margin: 0 auto; padding: 24px max(18px, env(safe-area-inset-left)) 48px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-  h1 { font-size: 24px; margin: 0; color: #fff; }
-  h2 { font-size: 18px; margin: 34px 0 8px; color: #fff; }
-  h3 { font-size: 15px; margin: 20px 0 6px; color: #fff; }
-  p, li { color: #c3c8ce; }
-  a { color: #8ab4ff; }
-  code, kbd { font: 13.5px/1.4 var(--mono); background: #181b1f; border: 1px solid #262a30; border-radius: 5px; padding: 1px 6px; color: #fff; }
-  pre { font: 13.5px/1.5 var(--mono); background: #141619; border: 1px solid #262a30; border-radius: 8px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; }
-  ol, ul { padding-left: 22px; }
-  li { margin: 6px 0; }
-  .back { font-size: 14px; }
-  .lead { font-size: 16px; color: #d9dde2; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
-  .card { background: #15181b; border: 1px solid #262a30; border-radius: 10px; padding: 14px 16px; }
-  .card h3 { margin-top: 0; }
-  .button { display: inline-block; background: #2f5ea8; color: #fff; text-decoration: none; font-weight: 600; border-radius: 7px; padding: 9px 16px; margin: 4px 0; }
-  .button:hover { background: #3a6dbd; }
-  .note { background: #1b1a14; border: 1px solid #3a3420; border-radius: 8px; padding: 10px 14px; color: #e2d7b5; }
-  .note p { color: inherit; margin: 0; }
-  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
-  td { border-top: 1px solid #23272c; padding: 8px 8px 8px 0; vertical-align: top; color: #c3c8ce; }
-  td:first-child { white-space: nowrap; font: 13px/1.5 var(--mono); color: #7df08f; padding-right: 16px; }
-  footer { margin-top: 40px; font-size: 13px; color: #7d848c; }
-</style>
+<link rel="stylesheet" href="page.css">
 </head>
 <body>
 <main>
@@ -99,6 +70,8 @@ node bin/md11-web-mcdu.mjs</pre>
     <li><b>CAPT / CTR / F/O</b> at the top picks the MCDU. Keys go to the one shown.</li>
     <li><b>Layout</b>: the real panel, side by side for landscape screens, or the screen only.</li>
     <li><b>BRT</b> dims this page only.</li>
+    <li><b>⚙ Settings</b>: the screen font (raster or vector), brightness, layout, the MCDU to open with and the
+      bridge address. See <a href="settings.html">settings</a>.</li>
     <li>On a computer you can type: letters, digits and <code>/ . - +</code>, <kbd>Space</kbd> for SP,
       <kbd>Backspace</kbd> for CLR, <kbd>F1</kbd>–<kbd>F6</kbd> and <kbd>F7</kbd>–<kbd>F12</kbd> for the line select
       keys, <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Down</kbd> for NEXT PAGE, <kbd>Home</kbd> for MENU.</li>

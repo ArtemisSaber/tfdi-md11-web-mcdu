@@ -41,6 +41,8 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
 #tools button:hover, #sides button:hover { color: #fff; }
 #setup-link { font: 600 13px/1 var(--sans); color: #aeb4bb; text-decoration: none; letter-spacing: .04em; padding: 7px 9px; border-radius: 6px; }
 #setup-link:hover { color: #fff; background: #1d2024; }
+#settings-link { font: 17px/1 var(--sans); color: #aeb4bb; text-decoration: none; padding: 6px 8px; border-radius: 6px; }
+#settings-link:hover { color: #fff; background: #1d2024; }
 
 #help, #connect {
   position: absolute; top: calc(var(--bar) + 6px); right: 10px; z-index: 5; width: min(360px, calc(100vw - 20px));

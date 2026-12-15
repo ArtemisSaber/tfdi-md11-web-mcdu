@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createMcduServer, hostAllowed } from '../src/server.mjs';
 import { eventId } from '../src/mcdu-data.mjs';
@@ -29,7 +30,7 @@ const post = (base, body, headers = {}) => fetch(base + '/api/press', {
 });
 
 test('serves the page and its files', () => withServer(async ({ base }) => {
-    for (const p of ['/', '/mcdu.js', '/crt.js', '/mcdu.css', '/setup.html', '/icon.svg', '/manifest.webmanifest']) {
+    for (const p of ['/', ...readdirSync(new URL('../web/', import.meta.url)).map(f => `/${f}`)]) {
         const r = await fetch(base + p);
         assert.equal(r.status, 200, p);
         await r.arrayBuffer();

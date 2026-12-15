@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<title>MD-11 MCDU · Settings</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="page.css">
+<script type="module" src="settings.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>MD-11 MCDU: settings</h1>
+    <a class="back" href="./">← Back to the MCDU</a>
+  </header>
+  <p class="lead">These settings are kept in this browser on this device. Changes are saved at once, and an MCDU open in
+    another tab picks them up straight away.</p>
+  <p class="saved" id="saved" role="status" aria-live="polite"></p>
+
+  <section aria-labelledby="h-font">
+    <h2 id="h-font">Screen font</h2>
+    <div class="fonts" role="radiogroup" aria-labelledby="h-font">
+      <label class="font-card">
+        <input type="radio" name="font" value="raster">
+        <canvas data-font="raster" aria-hidden="true"></canvas>
+        <b><i class="check"></i>Raster</b>
+        <span>Dot-matrix characters, like a CRT's character generator.</span>
+      </label>
+      <label class="font-card">
+        <input type="radio" name="font" value="vector">
+        <canvas data-font="vector" aria-hidden="true"></canvas>
+        <b><i class="check"></i>Vector</b>
+        <span>Smooth stroked characters, like a stroke-writing CRT.</span>
+      </label>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-brt">
+    <h2 id="h-brt">Screen brightness</h2>
+    <div class="range">
+      <input type="range" id="brt" min="0.3" max="1" step="0.05" aria-labelledby="h-brt">
+      <output id="brt-value" for="brt"></output>
+    </div>
+    <p class="fine">The BRT knob on the MCDU sets this too: click it to step down, or turn it with the mouse wheel.</p>
+  </section>
+
+  <section aria-labelledby="h-layout">
+    <h2 id="h-layout">Layout</h2>
+    <div class="choices" role="radiogroup" aria-labelledby="h-layout">
+      <label class="choice"><input type="radio" name="layout" value="auto"><b><i class="check"></i>Auto</b>
+        <span>The whole MCDU when the screen is tall, side by side when it's wide.</span></label>
+      <label class="choice"><input type="radio" name="layout" value="tall"><b><i class="check"></i>MCDU</b>
+        <span>The whole unit, as in the cockpit.</span></label>
+      <label class="choice"><input type="radio" name="layout" value="wide"><b><i class="check"></i>Side by side</b>
+        <span>Screen and line keys on the left, the keyboard on the right.</span></label>
+      <label class="choice"><input type="radio" name="layout" value="screen"><b><i class="check"></i>Screen only</b>
+        <span>Just the screen and its line keys; type on your keyboard.</span></label>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-side">
+    <h2 id="h-side">MCDU to show</h2>
+    <div class="choices" role="radiogroup" aria-labelledby="h-side">
+      <label class="choice"><input type="radio" name="side" value="L"><b><i class="check"></i>CAPT</b>
+        <span>The captain's MCDU, on the left.</span></label>
+      <label class="choice"><input type="radio" name="side" value="C"><b><i class="check"></i>CTR</b>
+        <span>The centre MCDU, on the pedestal.</span></label>
+      <label class="choice"><input type="radio" name="side" value="R"><b><i class="check"></i>F/O</b>
+        <span>The first officer's MCDU, on the right.</span></label>
+    </div>
+    <p class="fine">The MCDU page opens with this one. Switching with the CAPT / CTR / F/O buttons changes it too.</p>
+  </section>
+
+  <section aria-labelledby="h-bridge">
+    <h2 id="h-bridge">Bridge</h2>
+    <div id="bridge-hosted">
+      <p>The address of the bridge on your sim PC: <code>localhost:8311</code> on the sim PC itself, or its network
+        address from a tablet or phone, such as <code>192.168.1.20:8311</code>.</p>
+      <form class="row" id="bridge-form">
+        <input id="bridge" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="localhost:8311" aria-labelledby="h-bridge">
+        <button class="action" type="submit">Save and test</button>
+      </form>
+    </div>
+    <p id="bridge-own" hidden></p>
+    <p id="bridge-state" role="status" aria-live="polite"></p>
+    <p class="fine">Don't have the bridge yet? See the <a href="setup.html">setup guide</a>.</p>
+  </section>
+
+  <section aria-labelledby="h-reset">
+    <h2 id="h-reset">Reset</h2>
+    <p>Back to the default font, brightness, layout, MCDU and bridge address.</p>
+    <button class="quiet" type="button" id="reset">Reset all settings</button>
+  </section>
+
+  <footer>Unofficial and free; not made by or affiliated with TFDi Design or Microsoft.
+    <a href="https://github.com/ArtemisSaber/tfdi-md11-web-mcdu" target="_blank" rel="noopener">Source code and issues</a></footer>
+</main>
+</body>
+</html>
