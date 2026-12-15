@@ -23,9 +23,11 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
+        # Releases are immutable (with a GitHub release attestation): upload the files to a draft, then publish it.
         run: |
           cd dist
-          gh release create "$GITHUB_REF_NAME" md11-web-mcdu.exe md11-web-mcdu.exe.sha256 --title "$GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" md11-web-mcdu.exe md11-web-mcdu.exe.sha256 --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          gh release edit "$GITHUB_REF_NAME" --draft=false
       - name: Keep the build (manual runs)
         if: "!startsWith(github.ref, 'refs/tags/v')"
         uses: actions/upload-artifact@v7
