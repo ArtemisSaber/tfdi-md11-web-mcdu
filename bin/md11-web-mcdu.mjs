@@ -16,4 +16,4 @@ try {
     console.error(`md11-web-mcdu: ${e.message}`);
     process.exit(1);
 }
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { bridge.link.stop(); bridge.server.close(); process.exit(0); });
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { bridge.mdns?.stop(); bridge.link.stop(); bridge.server.close(); process.exit(0); });

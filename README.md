@@ -14,8 +14,8 @@ Unofficial and free; not made by or affiliated with TFDi Design.
 1. Download `md11-web-mcdu.exe` from the [latest release](https://github.com/ArtemisSaber/tfdi-md11-web-mcdu/releases/latest) and double-click it. It needs nothing else installed. Leave its window open while you fly.
 2. If Windows asks whether to let it use the network, allow **private networks**. Tablets and phones connect that way.
 3. Open the page and connect it to the address the bridge window shows. You can open either copy:
-   - **The hosted page:** https://artemissaber.github.io/tfdi-md11-web-mcdu/. Tap the status at the top to enter the address, for example `localhost:8311` on the sim PC, or `192.168.1.20:8311` from a tablet.
-   - **The bridge's own page:** the address the bridge shows, for example `http://192.168.1.20:8311/`.
+   - **The bridge's own page:** `http://md11-mcdu.local:8311/` from a tablet or phone, `http://localhost:8311/` on the sim PC. This works in every browser. The bridge answers to the name `md11-mcdu.local` itself (mDNS), like FlyByWire's `simbridge.local`. Where `.local` names don't work (some Android devices), use the network address the bridge shows, for example `http://192.168.1.20:8311/`.
+   - **The hosted page:** https://artemissaber.github.io/tfdi-md11-web-mcdu/. Tap the status at the top to enter the address, for example `localhost:8311` on the sim PC, or `md11-mcdu.local:8311` from a tablet.
 
    The hosted page can't always reach the bridge:
    - **On the sim PC:** it reaches `localhost` in every browser.
@@ -41,6 +41,8 @@ Then open `http://localhost:8311/`, or the hosted page connected to `localhost:8
 |---|---|
 | `--port N` | web port (default 8311) |
 | `--listen ADDR` | `0.0.0.0` (default) answers the whole network; `127.0.0.1` only this computer |
+| `--name NAME` | the name devices on the network can use: `http://NAME.local:8311/` (default `md11-mcdu`). The bridge answers mDNS lookups for it on UDP port 5353; nothing else needs setting up |
+| `--no-name` | don't answer to a `.local` name |
 | `--sim HOST:PORT` | SimConnect address. By default it's found automatically: under Linux/Proton, the static IPv4 port in the sim's `SimConnect.xml`; under Windows, the sim's named pipe. `MSFS_SIMCONNECT=host:port` works too |
 | `--allow-host NAME` | also answer to this host name (IP addresses, `localhost` and this computer's name always work) |
 | `--allow-origin URL` | only let web pages from URL's site, and the bridge's own page, use this bridge. Repeat it for more sites. By default a copy of the page hosted anywhere can use it |
@@ -54,6 +56,8 @@ A tablet needs the port open on the sim PC. With UFW, allow your home network on
 ```sh
 sudo ufw allow from 192.168.1.0/24 to any port 8311 proto tcp
 ```
+
+The `md11-mcdu.local` name uses mDNS (UDP port 5353, to 224.0.0.251). UFW's standard rules already let that in. On Windows, allowing the bridge on private networks covers both.
 
 ## Using it
 

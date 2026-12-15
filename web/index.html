@@ -55,7 +55,8 @@
   <h2>Connect to your sim</h2>
   <div id="connect-hosted">
     <p>The MCDU reaches MSFS through a small free program, the bridge, on the PC that runs the sim. Start it, then
-      enter the address it shows: <code>localhost:8311</code> on the sim PC, or its network address from a tablet.</p>
+      enter the address it shows: <code>localhost:8311</code> on the sim PC, or <code>md11-mcdu.local:8311</code> (or its
+      network address) from a tablet.</p>
     <p class="links"><a class="primary" href="https://github.com/ArtemisSaber/tfdi-md11-web-mcdu/releases/latest/download/md11-web-mcdu.exe">Download for Windows</a>
       <a href="setup.html" target="_blank" rel="noopener">Setup guide: Linux, macOS, tablets</a></p>
     <form id="connect-form">
@@ -66,7 +67,7 @@
   </div>
   <p id="connect-state"></p>
   <p id="connect-blocked" class="links" hidden><a class="primary" id="open-direct" href="#">Open the MCDU from the bridge</a></p>
-  <p id="connect-tip" class="fine" hidden>On another device, use the network address the bridge shows, such as 192.168.1.20:8311.
+  <p id="connect-tip" class="fine" hidden>On another device, use md11-mcdu.local:8311 or the network address the bridge shows, such as 192.168.1.20:8311.
     Chrome and Edge ask to allow access to devices on your local network: allow it. If the browser still can't connect
     (Safari and Firefox may block it), <a id="direct-link" href="#" target="_blank" rel="noopener">open the bridge's own page</a> instead:
     it is this same MCDU.</p>

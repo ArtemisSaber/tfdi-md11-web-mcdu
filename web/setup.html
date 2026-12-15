@@ -43,7 +43,9 @@ node bin/md11-web-mcdu.mjs</pre>
   </div>
   <p>The bridge can start before the sim. It waits for the sim and the MD-11, and reconnects across flights.
     When it starts, it shows its addresses, for example:</p>
-  <pre>this page:     http://localhost:8311/  http://192.168.1.20:8311/</pre>
+  <pre>this page:     http://localhost:8311/  http://md11-mcdu.local:8311/  http://192.168.1.20:8311/</pre>
+  <p>Devices on your network can use the name <code>md11-mcdu.local</code>, so you don't have to look up the PC's
+    address. The bridge answers to it by itself (mDNS); <code>--name</code> picks another name.</p>
 
   <h2>2. Connect the MCDU</h2>
   <h3>On the sim PC</h3>
@@ -54,18 +56,19 @@ node bin/md11-web-mcdu.mjs</pre>
   <h3>On a tablet or phone</h3>
   <ol>
     <li>Use the same Wi-Fi or network as the sim PC.</li>
-    <li>Open the MCDU page, tap the connection status, and enter the sim PC's network address from the bridge window,
-      for example <code>192.168.1.20:8311</code>.</li>
-    <li><b>Chrome and Edge</b> ask to allow access to devices on your local network: allow it.</li>
-    <li><b>Safari (iPad, iPhone) and Firefox</b> may refuse to connect a secure web page to a device at home. Then open
-      the bridge's own address in the browser instead, for example <code>http://192.168.1.20:8311/</code>. The bridge
-      serves the same MCDU.</li>
+    <li>Open <code>http://md11-mcdu.local:8311/</code>: the bridge's own page, which works in every browser. If the
+      name doesn't work (some Android devices and some networks don't support <code>.local</code> names), use the
+      address from the bridge window instead, for example <code>http://192.168.1.20:8311/</code>.</li>
+    <li>Or use this site's page: tap the connection status and enter the same address. That works in <b>Chrome and
+      Edge</b>, which ask to allow access to devices on your local network: allow it. <b>Safari (iPad, iPhone) and
+      Firefox</b> don't let a secure web page reach a plain-http device at home; the page then offers a button that
+      opens the bridge's own page.</li>
     <li><b>⛶</b> shows the MCDU full screen. The top bar slides away; tap the tab at the top edge to bring it back.
       On iPhone, Safari can't do that, so use <b>Add to Home Screen</b> and open the MCDU from its icon. <b>Install app</b>
       in Chrome works the same way.</li>
   </ol>
   <p>The page remembers the address. A link with the address in it connects straight away:
-    <code>…/?bridge=192.168.1.20:8311</code>.</p>
+    <code>…/?bridge=md11-mcdu.local:8311</code>.</p>
 
   <h2>3. Use it</h2>
   <ul>
