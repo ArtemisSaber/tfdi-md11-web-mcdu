@@ -5,6 +5,10 @@
 //   vector  a stroke font: SVG path data on an 8 × 12 grid (x 0..8 left to right, y 0..12 from the top of a
 //           capital to the baseline), stroked with round caps and joins and a phosphor glow.
 // Characters a font lacks fall back to the browser's monospace font.
+//
+// The characters are drawn on a 2D canvas. With the tube effect on (the default), a WebGL pass then shows them the
+// way a CRT would: a gently curved raster with soft edges, scan lines that bend with it, phosphor bloom, a black
+// level that isn't quite black, and a vignette. Without WebGL, or with the effect off, the screen is flat.
 
 // ---------- raster font ----------
 
@@ -204,18 +208,152 @@ const SIZE = {
     raster: { large: { w: 0.72, h: 0.68 }, small: { w: 0.66, h: 0.5 } },
     vector: { large: { w: 0.74, h: 0.66, line: 0.072 }, small: { w: 0.66, h: 0.5, line: 0.066 } },
 };
+// A bright, slightly yellow green phosphor. With the tube effect, the WebGL pass recolours by brightness.
 const COLOR = {
-    normal: { fill: 'rgb(72, 244, 96)', glow: 'rgba(40, 255, 80, 0.6)', core: 'rgba(215, 255, 220, 0.45)' },
-    dim: { fill: 'rgba(72, 244, 96, 0.5)', glow: 'rgba(40, 255, 80, 0.3)', core: 'rgba(215, 255, 220, 0.12)' },
+    normal: { fill: 'rgb(110, 255, 128)', glow: 'rgba(70, 255, 110, 0.65)', core: 'rgba(225, 255, 228, 0.5)' },
+    dim: { fill: 'rgba(110, 255, 128, 0.5)', glow: 'rgba(70, 255, 110, 0.32)', core: 'rgba(225, 255, 228, 0.14)' },
 };
 export const FONTS = ['raster', 'vector'];
 export const fontChars = { raster: [...RASTER_RUNS.keys()], vector: Object.keys(VECTOR) };
 export const vectorPaths = VECTOR;   // for the tests
 
-export function createCrt(canvas, { cols = 24, rows = 14, fallbackFont = 'monospace', font = 'raster' } = {}) {
-    const ctx = canvas.getContext('2d');
+// The tube: how the raster sits on the curved glass.
+const TUBE = {
+    curve: [0.018, 0.011],   // bulge: the raster's sides bow out more than its top and bottom (keeps rows by their keys)
+    scan: 0.42,              // scan-line depth on the dark parts; bright parts fill in, as a spreading beam does
+    linesPerRow: 11,         // scan lines per text row
+    black: 0.13,             // the glass's glow where nothing is drawn: lower contrast than pure black
+    vignette: 0.55,
+};
+
+const VERTEX = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() { v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+
+const FRAGMENT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D u_tex;
+uniform vec2 u_size;      // device pixels
+uniform vec2 u_curve;
+uniform float u_scan, u_pitch, u_bloom, u_black, u_vignette, u_radius;
+varying vec2 v_uv;
+
+float light(vec2 uv) { return texture2D(u_tex, uv).g; }
+
+void main() {
+    // where on the flat image this point of the curved glass shows: the middle bulges toward the viewer
+    vec2 p = v_uv * 2.0 - 1.0;
+    p *= 1.0 + u_curve * p.yx * p.yx;
+    vec2 uv = p * 0.5 + 0.5;
+
+    // the raster's edge: a rounded rectangle with a soft rim
+    vec2 d = abs(uv - 0.5) * u_size - (0.5 * u_size - u_radius);
+    float edge = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - u_radius;
+    float inside = 1.0 - smoothstep(-2.5, 0.5, edge);
+    if (inside <= 0.0) { gl_FragColor = vec4(0.0); return; }
+
+    float i = light(uv);
+    float glow = 0.0;
+    for (int k = 0; k < 8; k++) {
+        float a = float(k) * 0.7853982 + 0.3926991;
+        vec2 o = vec2(cos(a), sin(a)) / u_size * u_bloom;
+        glow += light(uv + o) * 0.55 + light(uv + o * 2.6) * 0.45;
+    }
+    glow /= 8.0;
+
+    vec3 green = vec3(0.34, 1.0, 0.46);
+    vec3 col = u_black * vec3(0.5, 1.0, 0.68)
+             + green * (i * 0.86 + glow * 0.85)
+             + vec3(0.62, 0.55, 0.5) * pow(i, 3.0) * 0.32;          // hot cores run toward white
+
+    float beam = 0.5 + 0.5 * cos(6.2831853 * uv.y * u_size.y / u_pitch);
+    col *= 1.0 - u_scan * (1.0 - beam) * (1.0 - 0.75 * clamp(i + glow, 0.0, 1.0));
+
+    vec2 v = uv * (1.0 - uv);
+    col *= mix(1.0, pow(clamp(16.0 * v.x * v.y, 0.0, 1.0), 0.22), u_vignette);
+    gl_FragColor = vec4(min(col, 1.0) * inside, inside);             // premultiplied: the glass shows around it
+}`;
+
+function createTube() {
+    const canvas = document.createElement('canvas');
+    let gl, prog, tex, loc;
+    function init() {
+        gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
+        if (!gl) return false;
+        const shader = (type, src) => {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+            return sh;
+        };
+        prog = gl.createProgram();
+        gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERTEX));
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAGMENT));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // one triangle covers it all
+        const pos = gl.getAttribLocation(prog, 'a_pos');
+        gl.enableVertexAttribArray(pos);
+        gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+        tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+            [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        loc = Object.fromEntries(['u_size', 'u_curve', 'u_scan', 'u_pitch', 'u_bloom', 'u_black', 'u_vignette', 'u_radius']
+            .map(n => [n, gl.getUniformLocation(prog, n)]));
+        return true;
+    }
+    try { if (!init()) return null; } catch (e) { console.warn('CRT tube effect unavailable:', e.message || e); return null; }
+    canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+    canvas.addEventListener('webglcontextrestored', () => { try { init(); } catch { /* stays flat */ } });
+
+    return {
+        canvas,
+        get ready() { return !gl.isContextLost(); },
+        // source: the 2D canvas with the characters; rh: a text row's height in device pixels
+        render(source, rh) {
+            const w = source.width, h = source.height;
+            if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+            gl.viewport(0, 0, w, h);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+            gl.uniform2f(loc.u_size, w, h);
+            gl.uniform2f(loc.u_curve, TUBE.curve[0], TUBE.curve[1]);
+            gl.uniform1f(loc.u_scan, TUBE.scan);
+            gl.uniform1f(loc.u_pitch, Math.max(3, Math.round(rh / TUBE.linesPerRow)));
+            gl.uniform1f(loc.u_bloom, Math.max(1.5, rh * 0.09));
+            gl.uniform1f(loc.u_black, TUBE.black);
+            gl.uniform1f(loc.u_vignette, TUBE.vignette);
+            gl.uniform1f(loc.u_radius, Math.min(w, h) * 0.035);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        },
+    };
+}
+
+// canvas: where the screen goes. margin: blank space around the text, in cells (x) and rows (y), for the tube's
+// curved edge. tube: the CRT effect, if WebGL is there for it.
+export function createCrt(canvas, { cols = 24, rows = 14, fallbackFont = 'monospace', font = 'raster', tube = true,
+    margin = { x: 0, y: 0 } } = {}) {
+    const out = canvas.getContext('2d');
+    const text = document.createElement('canvas');
+    const ctx = text.getContext('2d');
     const paths = new Map();
-    let current = FONTS.includes(font) ? font : 'raster';
+    let current = FONTS.includes(font) ? font : 'raster', useTube = tube, gpu, last = null;
+    const tubeFor = () => {
+        if (gpu === undefined) gpu = createTube();
+        return gpu?.ready ? gpu : null;
+    };
     const vectorPath = ch => {
         if (!paths.has(ch)) {
             const d = VECTOR[ch] ?? VECTOR[ch.toUpperCase()];
@@ -224,27 +362,27 @@ export function createCrt(canvas, { cols = 24, rows = 14, fallbackFont = 'monosp
         return paths.get(ch);
     };
 
-    // Each cell's character, size and glyph box; calls cell(ch, font, box) for the non-blank ones.
-    function eachCell(lines, large, cw, rh, cell) {
+    // calls cell(ch, size, x, y, cw, rh) for each non-blank character; x, y: its cell's top left corner
+    function eachCell(lines, large, ox, oy, cw, rh, cell) {
         for (let r = 0; r < rows; r++) {
-            const text = lines[r] || '', big = large[r] || '';
+            const t = lines[r] || '', big = large[r] || '';
             for (let c = 0; c < cols; c++) {
-                const ch = text[c];
-                if (ch && ch !== ' ') cell(ch, big[c] === '1' ? 'large' : 'small', c, r);
+                const ch = t[c];
+                if (ch && ch !== ' ') cell(ch, big[c] === '1' ? 'large' : 'small', ox + c * cw, oy + r * rh);
             }
         }
     }
 
-    function drawRaster(lines, large, cw, rh, col, other) {
+    function drawRaster(lines, large, ox, oy, cw, rh, col, other) {
         const W = 7, H = 9, metrics = {};
         for (const [size, s] of Object.entries(SIZE.raster)) {   // dot pitch in whole device pixels
             const px = Math.max(1, Math.round(s.w * cw / W)), py = Math.max(1, Math.round(s.h * rh / H));
             metrics[size] = { px, py, bleed: Math.max(1, Math.round(px * 0.6)) };
         }
         const dots = new Path2D();
-        eachCell(lines, large, cw, rh, (ch, size, c, r) => {
+        eachCell(lines, large, ox, oy, cw, rh, (ch, size, cx, cy) => {
             const m = metrics[size];
-            const x0 = Math.round(c * cw + (cw - W * m.px) / 2), y0 = Math.round(r * rh + (rh - H * m.py) / 2);
+            const x0 = Math.round(cx + (cw - W * m.px) / 2), y0 = Math.round(cy + (rh - H * m.py) / 2);
             const runs = RASTER_RUNS.get(ch) ?? RASTER_RUNS.get(ch.toUpperCase());
             if (!runs) { other.push({ ch, x: x0 + W * m.px / 2, y: y0 + H * m.py, w: W * m.px, h: H * m.py }); return; }
             for (const [y, x, n] of runs) dots.rect(x0 + x * m.px, y0 + y * m.py, n * m.px + m.bleed, m.py);
@@ -255,11 +393,11 @@ export function createCrt(canvas, { cols = 24, rows = 14, fallbackFont = 'monosp
         ctx.fill(dots);
     }
 
-    function drawVector(lines, large, cw, rh, col, other) {
+    function drawVector(lines, large, ox, oy, cw, rh, col, other) {
         const strokes = { large: new Path2D(), small: new Path2D() };
-        eachCell(lines, large, cw, rh, (ch, size, c, r) => {
+        eachCell(lines, large, ox, oy, cw, rh, (ch, size, cx, cy) => {
             const s = SIZE.vector[size];
-            const gw = s.w * cw, gh = s.h * rh, x = c * cw + (cw - gw) / 2, y = r * rh + (rh - gh) / 2;
+            const gw = s.w * cw, gh = s.h * rh, x = cx + (cw - gw) / 2, y = cy + (rh - gh) / 2;
             const g = vectorPath(ch);
             if (g) strokes[size].addPath(g, new DOMMatrix([gw / 8, 0, 0, gh / 12, x, y]));
             else other.push({ ch, x: x + gw / 2, y: y + gh, w: gw, h: gh });
@@ -282,14 +420,17 @@ export function createCrt(canvas, { cols = 24, rows = 14, fallbackFont = 'monosp
 
     // lines: `rows` strings of `cols` characters; large: the same with '1' for the large font. dim: a message.
     function draw(lines, large, { dim = false } = {}) {
+        last = [lines, large, { dim }];
         const dpr = window.devicePixelRatio || 1;
         const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
         if (!w || !h) return;
-        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        for (const c of [canvas, text]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, w, h);
-        const cw = w / cols, rh = h / rows, col = dim ? COLOR.dim : COLOR.normal, other = [];
-        (current === 'vector' ? drawVector : drawRaster)(lines, large, cw, rh, col, other);
+        const cw = w / (cols + 2 * margin.x), rh = h / (rows + 2 * margin.y);
+        const ox = margin.x * cw, oy = margin.y * rh;
+        const col = dim ? COLOR.dim : COLOR.normal, other = [];
+        (current === 'vector' ? drawVector : drawRaster)(lines, large, ox, oy, cw, rh, col, other);
         if (other.length) {
             ctx.fillStyle = col.fill;
             ctx.shadowColor = col.glow;
@@ -302,11 +443,21 @@ export function createCrt(canvas, { cols = 24, rows = 14, fallbackFont = 'monosp
             }
         }
         ctx.shadowBlur = 0;
+
+        out.setTransform(1, 0, 0, 1, 0, 0);
+        out.clearRect(0, 0, w, h);
+        const t = useTube ? tubeFor() : null;
+        if (t) { t.render(text, rh); out.drawImage(t.canvas, 0, 0); }
+        else out.drawImage(text, 0, 0);
     }
+    const redraw = () => { if (last) draw(...last); };
 
     return {
         draw,
         get font() { return current; },
-        setFont(f) { if (FONTS.includes(f)) current = f; },
+        setFont(f) { if (FONTS.includes(f) && f !== current) { current = f; redraw(); } },
+        get tube() { return useTube; },
+        setTube(on) { if (!!on !== useTube) { useTube = !!on; redraw(); } },
+        get tubeAvailable() { return !!tubeFor(); },
     };
 }

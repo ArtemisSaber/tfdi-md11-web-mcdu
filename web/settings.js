@@ -1,6 +1,6 @@
 // The settings page: each control writes its setting to localStorage at once (see common.js). An MCDU page open in
 // another tab applies the change through the storage event; one in this tab reads the settings when it loads.
-import { DEFAULT_BRIDGE, PREFIX, bridgeInit, bridgeLabel, bridgeURL, servedByBridge, store } from './common.js';
+import { DEFAULT_BRIDGE, PREFIX, SCREEN_MARGIN, bridgeInit, bridgeLabel, bridgeURL, servedByBridge, store } from './common.js';
 import { createCrt } from './crt.js';
 
 const $ = s => document.querySelector(s);
@@ -25,10 +25,11 @@ const SAMPLE = [
     ['<RETURN      ENG OUT>', '1'],
 ].map(([text, big]) => [text.padEnd(24).slice(0, 24), big.repeat(24)]);
 const previews = [...document.querySelectorAll('canvas[data-font]')].map(canvas => {
-    const crt = createCrt(canvas, { cols: 24, rows: SAMPLE.length, font: canvas.dataset.font });
+    const crt = createCrt(canvas, { cols: 24, rows: SAMPLE.length, font: canvas.dataset.font, margin: SCREEN_MARGIN,
+        tube: store.get('tube') === 'on' });
     const draw = () => crt.draw(SAMPLE.map(s => s[0]), SAMPLE.map(s => s[1]));
     new ResizeObserver(draw).observe(canvas);
-    return { canvas, draw };
+    return { canvas, crt, draw };
 });
 const redraw = () => previews.forEach(p => p.draw());
 if (document.fonts) document.fonts.ready.then(redraw);   // the fallback font, for characters a font lacks
@@ -36,14 +37,26 @@ if (document.fonts) document.fonts.ready.then(redraw);   // the fallback font, f
 // ---------- choices ----------
 const NAMES = {
     font: { raster: 'raster font', vector: 'vector font' },
+    tube: { on: 'CRT effect', off: 'flat screen' },
     layout: { auto: 'automatic layout', tall: 'MCDU layout', wide: 'side-by-side layout', screen: 'screen-only layout' },
     side: { L: 'CAPT MCDU', C: 'CTR MCDU', R: 'F/O MCDU' },
 };
 for (const name of Object.keys(NAMES)) {
     for (const r of radios(name)) {
-        r.addEventListener('change', () => { if (r.checked) { store.set(name, r.value); saved(NAMES[name][r.value]); } });
+        r.addEventListener('change', () => {
+            if (!r.checked) return;
+            store.set(name, r.value);
+            saved(NAMES[name][r.value]);
+            if (name === 'tube') showTube();
+        });
     }
 }
+
+// the previews show the screen effect too
+function showTube() {
+    for (const p of previews) p.crt.setTube(store.get('tube') === 'on');
+}
+if (previews.length && !previews[0].crt.tubeAvailable) $('#tube-note').hidden = false;
 
 // ---------- brightness ----------
 const brt = $('#brt');
@@ -100,6 +113,7 @@ function load() {
         const v = store.get(name);
         for (const r of radios(name)) r.checked = r.value === v;
     }
+    showTube();
     brt.value = String(Math.min(1, Math.max(0.3, Number(store.get('brt')) || 1)));
     showBrt();
     bridgeInput.value = bridgeLabel(store.get('bridge') || DEFAULT_BRIDGE);

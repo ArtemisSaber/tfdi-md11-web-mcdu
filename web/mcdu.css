@@ -151,7 +151,12 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
     linear-gradient(162deg, #ffffff12 0%, #ffffff06 26%, #ffffff00 42%),
     radial-gradient(ellipse 60% 30% at 70% 100%, #ffffff06, #ffffff00 70%);
 }
-.crt { display: block; margin: 0 auto; width: calc(var(--cell) * 24); height: calc(var(--row) * 14); opacity: var(--brt); }
+.raster { position: relative; margin: 0 auto; width: calc(var(--cell) * 24); height: calc(var(--row) * 14); }
+.crt {   /* the text area plus SCREEN_MARGIN (common.js) on each side, for the tube's curved edge */
+  position: absolute; display: block; opacity: var(--brt);
+  left: calc(var(--cell) * -.5); top: calc(var(--row) * -.4);
+  width: calc(var(--cell) * 25); height: calc(var(--row) * 14.8);
+}
 
 /* line select keys, lined up with the data lines (rows 3, 5 ... 13) */
 .lsks {

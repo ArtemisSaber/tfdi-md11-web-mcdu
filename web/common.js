@@ -3,7 +3,9 @@
 // Settings live in this browser's localStorage, per site, as md11mcdu.<name>. A change made on the settings page
 // reaches an MCDU page open in another tab through the storage event.
 export const PREFIX = 'md11mcdu.';
-export const DEFAULTS = { font: 'raster', layout: 'auto', brt: '1', side: 'L', bridge: '' };
+export const DEFAULTS = { font: 'raster', tube: 'on', layout: 'auto', brt: '1', side: 'L', bridge: '' };
+// blank space around the text on the screen, in cells and rows, for the tube's curved edge (see crt.js)
+export const SCREEN_MARGIN = { x: 0.5, y: 0.4 };
 export const store = {
     get: (k, d = DEFAULTS[k]) => { try { return localStorage.getItem(PREFIX + k) ?? d; } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(PREFIX + k, v); } catch { /* private mode */ } },

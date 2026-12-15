@@ -61,7 +61,7 @@ sudo ufw allow from 192.168.1.0/24 to any port 8311 proto tcp
 - **Layout:** *MCDU* is the real panel's shape. *Side by side* puts the keys next to the screen for a landscape tablet or a second monitor. *Screen only* shows the display and line select keys. *Auto* picks MCDU or side by side to fit the window.
 - **BRT knob:** tap it, or scroll on it, to dim this page's screen. It doesn't change the cockpit.
 - **Lamps:** DSPY, FAIL, MSG and OFST light as in the cockpit.
-- **Settings (⚙):** the settings page (`web/settings.html`) picks the screen font, *raster* (dot matrix) or *vector* (smooth strokes), with a live preview of each. It also sets the brightness, the layout, the MCDU to open with and the bridge address, and can test the connection. Settings are kept in the browser, and an MCDU open in another tab follows changes at once.
+- **Settings (⚙):** the settings page (`web/settings.html`) picks the screen font, *raster* (dot matrix) or *vector* (smooth strokes), with a live preview of each, and the screen effect, *CRT* or *flat*. It also sets the brightness, the layout, the MCDU to open with and the bridge address, and can test the connection. Settings are kept in the browser, and an MCDU open in another tab follows changes at once.
 
 Keyboard, with the page focused:
 
@@ -81,7 +81,15 @@ Keyboard, with the page focused:
   - **Raster (the default):** a 7 × 9 dot-matrix font. The dots are bold like a CRT raster, snapped to whole screen pixels and drawn with a phosphor glow, so the screen looks the same on every device.
   - **Vector:** a stroke font, drawn as glowing lines with round ends.
 
-  Both fonts slash the zero. Characters a font lacks fall back to the browser's monospace font. The annunciators show only when lit, in amber.
+  Both fonts slash the zero. Characters a font lacks fall back to the browser's monospace font.
+
+  With the CRT effect (the default), a WebGL shader then shows the characters as a tube would:
+  - **Curvature:** a gently curved raster with a soft, rounded edge. The sides bow more than the top and bottom, so the rows stay level with the line select keys.
+  - **Scan lines:** they bend with the curve and fill in where the beam is bright.
+  - **Glow:** phosphor bloom around the characters.
+  - **Lower contrast:** a dark green black level instead of pure black, and a vignette.
+
+  Without WebGL, or with the *flat* setting, the characters are drawn straight onto black. The annunciators show only when lit, in amber.
 - **Keys:** the server writes the key's event ID to `L:CEVENT`, as the cockpit buttons do: `BUTTON_DOWN`, then `BUTTON_UP` = DOWN + 1. Before each write, it waits until the aircraft has consumed the previous event. The IDs are the ones in the aircraft's cockpit behaviour files. `test/cockpit.test.mjs` checks all 207 against an installed MD-11. Captain: LSK 1L = 81925 … CLR = 82063. First officer: captain + 142. Centre: its own range, A = 69905 … LSK 6R = 70041.
 - **Browser link:**
   - **Screens:** they reach the browser as Server-Sent Events (`GET /api/events`). The page reads them with `fetch`, so a request can say it's going to the local network (Chrome's `targetAddressSpace`).

@@ -37,6 +37,17 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-tube">
+    <h2 id="h-tube">Screen effect</h2>
+    <div class="choices" role="radiogroup" aria-labelledby="h-tube">
+      <label class="choice"><input type="radio" name="tube" value="on"><b><i class="check"></i>CRT</b>
+        <span>A slightly curved tube with scan lines, glow and a soft black.</span></label>
+      <label class="choice"><input type="radio" name="tube" value="off"><b><i class="check"></i>Flat</b>
+        <span>Crisp characters on black.</span></label>
+    </div>
+    <p class="fine" id="tube-note" hidden>This browser can't draw the CRT effect (it needs WebGL), so the screen is flat.</p>
+  </section>
+
   <section aria-labelledby="h-brt">
     <h2 id="h-brt">Screen brightness</h2>
     <div class="range">
@@ -91,7 +102,7 @@
 
   <section aria-labelledby="h-reset">
     <h2 id="h-reset">Reset</h2>
-    <p>Back to the default font, brightness, layout, MCDU and bridge address.</p>
+    <p>Back to the default font, screen effect, brightness, layout, MCDU and bridge address.</p>
     <button class="quiet" type="button" id="reset">Reset all settings</button>
   </section>
 

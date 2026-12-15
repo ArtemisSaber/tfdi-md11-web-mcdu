@@ -1,5 +1,5 @@
 // The web MCDU: builds the panel, shows the screen from the server's event stream, sends key presses.
-import { DEFAULT_BRIDGE, PREFIX, bridgeInit, bridgeLabel as label, bridgeURL, servedByBridge, store } from './common.js';
+import { DEFAULT_BRIDGE, PREFIX, SCREEN_MARGIN, bridgeInit, bridgeLabel as label, bridgeURL, servedByBridge, store } from './common.js';
 import { createCrt } from './crt.js';
 
 const ROWS = 14, COLS = 24;
@@ -59,11 +59,13 @@ function keyButton(key, label, cls = '') {
 }
 
 const screen = el('div', 'screen');
-const canvas = el('canvas', 'crt');
+const raster = el('div', 'raster');     // the text's place, lined up with the line select keys
+const canvas = el('canvas', 'crt');      // a little larger: the tube's curved edge goes around the text
 canvas.setAttribute('role', 'img');
-screen.append(canvas);
+raster.append(canvas);
+screen.append(raster);
 const crt = createCrt(canvas, {
-    cols: COLS, rows: ROWS, font: store.get('font'),
+    cols: COLS, rows: ROWS, font: store.get('font'), tube: store.get('tube') === 'on', margin: SCREEN_MARGIN,
     fallbackFont: getComputedStyle(document.documentElement).getPropertyValue('--mono') || 'monospace',
 });
 
@@ -476,6 +478,7 @@ fs.addEventListener('click', () => {
 // page the browser kept in its back/forward cache. Apply what changed.
 function applySettings() {
     if (crt.font !== store.get('font')) { crt.setFont(store.get('font')); render(); }
+    crt.setTube(store.get('tube') === 'on');
     if (layoutSelect.value !== store.get('layout')) { layoutSelect.value = store.get('layout'); fit(); }
     const b = Number(store.get('brt')) || 1;
     if (b !== brt) { brt = b; applyBrt(); }
