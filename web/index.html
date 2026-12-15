@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#111315">
+<title>MD-11 MCDU</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="mcdu.css">
+</head>
+<body>
+<header id="bar">
+  <nav id="sides" aria-label="Which MCDU">
+    <button type="button" data-side="L" title="Captain's MCDU">CAPT</button>
+    <button type="button" data-side="C" title="Centre MCDU (pedestal)">CTR</button>
+    <button type="button" data-side="R" title="First officer's MCDU">F/O</button>
+  </nav>
+  <button type="button" id="status" title="Connection to the bridge on your sim PC" aria-expanded="false"><span class="dot"></span><span id="status-text" role="status">Connecting…</span></button>
+  <div id="tools">
+    <label class="select"><span class="sr">Layout</span>
+      <select id="layout" title="Layout">
+        <option value="auto">Auto</option>
+        <option value="tall">MCDU</option>
+        <option value="wide">Side by side</option>
+        <option value="screen">Screen only</option>
+      </select>
+    </label>
+    <a id="setup-link" href="setup.html" target="_blank" rel="noopener" title="Get the bridge for your sim PC and connect">Setup</a>
+    <button type="button" id="help-button" title="Keyboard shortcuts" aria-expanded="false">?</button>
+    <button type="button" id="fullscreen" title="Full screen">⛶</button>
+  </div>
+</header>
+
+<div id="help" hidden>
+  <h2>Keyboard</h2>
+  <dl>
+    <dt>A–Z 0–9 / . - + Space</dt><dd>type into the scratchpad</dd>
+    <dt>Backspace, Delete</dt><dd>CLR</dd>
+    <dt>F1–F6 · F7–F12</dt><dd>line select keys 1L–6L · 1R–6R</dd>
+    <dt>↑ ↓ · Page Down</dt><dd>scroll · NEXT PAGE</dd>
+    <dt>Home</dt><dd>MENU</dd>
+  </dl>
+  <p>Keys go to the MCDU picked at the top left. Tap the BRT knob (or scroll on it) to dim this screen; it doesn't change the one in the cockpit.</p>
+  <p><a href="setup.html" target="_blank" rel="noopener">Setup: get the bridge and connect</a></p>
+  <p class="fine">Unofficial and free; not made by or affiliated with TFDi Design. <a href="https://github.com/ArtemisSaber/tfdi-md11-web-mcdu" target="_blank" rel="noopener">Source code</a></p>
+</div>
+
+<div id="connect" class="panel" hidden>
+  <h2>Connect to your sim</h2>
+  <div id="connect-hosted">
+    <p>The MCDU reaches MSFS through a small free program, the bridge, on the PC that runs the sim. Start it, then
+      enter the address it shows: <code>localhost:8311</code> on the sim PC, or its network address from a tablet.</p>
+    <p class="links"><a class="primary" href="https://github.com/ArtemisSaber/tfdi-md11-web-mcdu/releases/latest/download/md11-web-mcdu.exe">Download for Windows</a>
+      <a href="setup.html" target="_blank" rel="noopener">Setup guide: Linux, macOS, tablets</a></p>
+    <form id="connect-form">
+      <input id="bridge-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="localhost:8311" aria-label="Bridge address">
+      <button type="submit">Connect</button>
+    </form>
+  </div>
+  <p id="connect-state"></p>
+  <p id="connect-tip" class="fine" hidden>On another device, use the network address the bridge shows, such as 192.168.1.20:8311.
+    Chrome and Edge ask to allow access to devices on your local network: allow it. If the browser still can't connect
+    (Safari and Firefox may block it), <a id="direct-link" href="#" target="_blank" rel="noopener">open the bridge's own page</a> instead:
+    it is this same MCDU.</p>
+</div>
+
+<main id="stage"><div id="mcdu" class="mcdu"></div></main>
+<div id="toast" role="alert" hidden></div>
+<script type="module" src="mcdu.js"></script>
+</body>
+</html>

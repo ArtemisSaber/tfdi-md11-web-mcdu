@@ -1,0 +1,30 @@
+{
+  "name": "tfdi-md11-web-mcdu",
+  "version": "0.1.0",
+  "description": "A browser MCDU for the TFDi MD-11 in MSFS 2024: shows the captain's, centre or first officer's MCDU and presses its keys over SimConnect, from any device on the network",
+  "homepage": "https://artemissaber.github.io/tfdi-md11-web-mcdu/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArtemisSaber/tfdi-md11-web-mcdu.git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "md11-web-mcdu": "bin/md11-web-mcdu.mjs"
+  },
+  "scripts": {
+    "start": "node bin/md11-web-mcdu.mjs",
+    "test": "node --test",
+    "exe": "node scripts/build-exe.mjs"
+  },
+  "dependencies": {
+    "node-simconnect": "4.2.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6"
+  }
+}

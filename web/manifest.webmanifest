@@ -1,0 +1,9 @@
+{
+  "name": "MD-11 MCDU",
+  "short_name": "MCDU",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#0c0d0f",
+  "theme_color": "#111315",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

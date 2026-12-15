@@ -1,0 +1,25 @@
+# On a version tag (v0.2.0 ...): test, build the Windows bridge (dist/md11-web-mcdu.exe) and attach it to a release.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run exe
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum md11-web-mcdu.exe > md11-web-mcdu.exe.sha256
+          gh release create "$GITHUB_REF_NAME" md11-web-mcdu.exe md11-web-mcdu.exe.sha256 --title "$GITHUB_REF_NAME" --generate-notes

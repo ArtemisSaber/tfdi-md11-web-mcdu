@@ -1,0 +1,289 @@
+/* Sizes on the MCDU are multiples of --u (px), which mcdu.js sets so the whole unit fits the window. */
+:root {
+  --u: 5px;
+  --cell: calc(var(--u) * 3.06);   /* mcdu.js sets --cell and --row in whole pixels: even character spacing */
+  --row: calc(var(--u) * 3.9);
+  --brt: 1;
+  --mono: "DejaVu Sans Mono", "Menlo", "SF Mono", "Consolas", "Roboto Mono", "Liberation Mono", monospace;
+  --sans: "Helvetica Neue", "Arial", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
+  --bar: 44px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0c0d0f; color: #d9dde2; font: 14px/1.35 var(--sans); }
+body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- top bar ---------- */
+#bar {
+  flex: none; height: var(--bar); display: flex; align-items: center; gap: 12px; padding: 0 10px;
+  padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right));
+  background: #141619; border-bottom: 1px solid #22252a;
+}
+#sides { display: flex; background: #0c0d0f; border-radius: 8px; padding: 3px; gap: 2px; }
+#sides button, #tools button, #tools select {
+  font: 600 13px/1 var(--sans); color: #aeb4bb; background: transparent; border: 0; border-radius: 6px;
+  padding: 7px 11px; cursor: pointer; letter-spacing: .04em;
+}
+#sides button[aria-pressed="true"] { background: #2c3036; color: #fff; }
+#status { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; color: #9aa1a9; font: 13px/1.35 var(--sans);
+  background: none; border: 0; padding: 6px 4px; cursor: pointer; text-align: left; }
+#status:hover { color: #fff; }
+#status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#status .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #6b7280; }
+#status.ok .dot { background: #3fd25a; box-shadow: 0 0 6px #3fd25a88; }
+#status.warn .dot { background: #f0a93b; }
+#status.bad .dot { background: #e5534b; }
+#tools { display: flex; align-items: center; gap: 4px; }
+#tools select { background: #0c0d0f; padding: 7px 8px; }
+#tools button { width: 32px; padding: 7px 0; font-size: 15px; }
+#tools button:hover, #sides button:hover { color: #fff; }
+#setup-link { font: 600 13px/1 var(--sans); color: #aeb4bb; text-decoration: none; letter-spacing: .04em; padding: 7px 9px; border-radius: 6px; }
+#setup-link:hover { color: #fff; background: #1d2024; }
+
+#help, #connect {
+  position: absolute; top: calc(var(--bar) + 6px); right: 10px; z-index: 5; width: min(360px, calc(100vw - 20px));
+  background: #181b1f; border: 1px solid #2b2f35; border-radius: 10px; padding: 12px 16px; box-shadow: 0 10px 30px #000a;
+}
+#help h2 { margin: 0 0 8px; font-size: 14px; color: #fff; }
+#help dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+#help dt { font-family: var(--mono); font-size: 12px; color: #fff; }
+#help dd { margin: 0; color: #aeb4bb; }
+#help p, #connect p { margin: 10px 0 0; color: #8d949c; font-size: 12.5px; }
+#connect { left: 10px; right: auto; width: min(400px, calc(100vw - 20px)); }
+#connect h2 { margin: 0 0 4px; font-size: 14px; color: #fff; }
+#connect p { color: #aeb4bb; }
+#help .fine, #connect .fine { color: #7d848c; font-size: 12px; }
+#help a, #connect a { color: #8ab4ff; }
+#connect code { font: 12px/1.3 var(--mono); color: #fff; background: #0c0d0f; border-radius: 4px; padding: 1px 4px; }
+#connect .links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+#connect .links .primary { color: #fff; background: #2f5ea8; text-decoration: none; font-weight: 600; border-radius: 6px; padding: 6px 11px; }
+#connect .links .primary:hover { background: #3a6dbd; }
+#connect-form { display: flex; gap: 8px; margin-top: 10px; }
+#bridge-input { flex: 1; min-width: 0; font: 14px/1.2 var(--mono); color: #fff; background: #0c0d0f; border: 1px solid #2f343a; border-radius: 6px; padding: 8px 10px; }
+#bridge-input:focus { outline: 2px solid #3f6fb5; outline-offset: 0; }
+#connect-form button { font: 600 13px/1 var(--sans); color: #fff; background: #2f5ea8; border: 0; border-radius: 6px; padding: 0 14px; cursor: pointer; }
+#connect-state { color: #d9dde2 !important; }
+#connect-state.bad { color: #f2a19b !important; }
+#connect-state.ok { color: #8fe0a0 !important; }
+
+#toast {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6;
+  background: #3a1d1c; color: #ffd9d6; border: 1px solid #6b2f2b; padding: 8px 14px; border-radius: 8px; font-size: 13px;
+  max-width: calc(100vw - 24px);
+}
+
+/* ---------- the MCDU ----------
+   Our own drawing of the unit: a slate-grey painted face held by quarter-turn fasteners, a dark CRT behind glass,
+   black keys with printed white legends, an ivory BRT knob. Sizes are multiples of --u. */
+:root {
+  --face: #3d444c;
+  --legend: #eeede8;
+  --legend-font: "Helvetica Neue", "Arial", "Liberation Sans", "Nimbus Sans", "DejaVu Sans", system-ui, sans-serif;
+  /* fine speckle of the matte paint (an SVG noise filter, drawn by the browser) */
+  --paint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0 0 0 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#stage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; padding: 4px;
+  background: radial-gradient(ellipse at 50% 40%, #1d2126 0%, #131518 75%); }
+.mcdu {
+  position: relative; display: grid; align-items: start;
+  grid-template-columns: calc(var(--u) * 11) calc(var(--u) * 78) calc(var(--u) * 11);
+  grid-template-areas: "lskl screen lskr" "lampl keys lampr";
+  row-gap: calc(var(--u) * 3.6);
+  padding: calc(var(--u) * 3.4) 0 calc(var(--u) * 3.8);
+  background-color: var(--face);
+  background-image: var(--paint), linear-gradient(180deg, #ffffff0c 0%, #ffffff00 30%, #00000018 100%);
+  border-radius: calc(var(--u) * 1.4);
+  box-shadow:
+    inset 0 calc(var(--u) * .22) 0 #ffffff17,            /* top edge catches the light */
+    inset 0 calc(var(--u) * -.3) calc(var(--u) * .4) #0006,
+    0 0 0 calc(var(--u) * .35) #0b0c0e,                  /* gap to the pedestal */
+    0 0 0 calc(var(--u) * .7) #2b3036,
+    0 calc(var(--u) * 1.5) calc(var(--u) * 4) #000c;
+}
+.mcdu.wide {
+  grid-template-columns: calc(var(--u) * 11) calc(var(--u) * 78) calc(var(--u) * 11) calc(var(--u) * 9) calc(var(--u) * 78) calc(var(--u) * 9);
+  grid-template-areas: "lskl screen lskr lampl keys lampr";
+  align-items: center; padding-right: calc(var(--u) * 1);
+}
+.mcdu.screen-only { grid-template-areas: "lskl screen lskr"; }
+.mcdu.screen-only .keys, .mcdu.screen-only .lamps, .mcdu.screen-only .dzus.bl, .mcdu.screen-only .dzus.br { display: none; }
+
+/* quarter-turn fasteners */
+.dzus {
+  position: absolute; width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 38% 32%, #a7acb2 0%, #6b7077 45%, #40444a 100%);
+  box-shadow: 0 0 0 calc(var(--u) * .32) #23272c, 0 calc(var(--u) * .1) 0 calc(var(--u) * .42) #ffffff10,
+              inset 0 calc(var(--u) * -.2) calc(var(--u) * .3) #0007;
+}
+.dzus::after {
+  content: ""; position: absolute; left: 14%; right: 14%; top: 50%; height: calc(var(--u) * .5); margin-top: calc(var(--u) * -.25);
+  border-radius: calc(var(--u) * .2); background: #1b1e22; box-shadow: 0 calc(var(--u) * .1) 0 #ffffff26;
+  transform: rotate(var(--a, 30deg));
+}
+.dzus.tl { top: calc(var(--u) * 2.2); left: calc(var(--u) * 2.2); }
+.dzus.tr { top: calc(var(--u) * 2.2); right: calc(var(--u) * 2.2); }
+.dzus.bl { bottom: calc(var(--u) * 2.2); left: calc(var(--u) * 2.2); }
+.dzus.br { bottom: calc(var(--u) * 2.2); right: calc(var(--u) * 2.2); }
+.lamps.left .dzus.mid { top: calc(var(--u) * 1.9); left: calc(var(--u) * 2.2); }
+.lamps.right .dzus.mid { top: calc(var(--u) * 1.9); right: calc(var(--u) * 2.2); }
+.mcdu.wide .dzus.mid { display: none; }
+
+/* the CRT: dark glass with rounded corners, set into the face behind a black gasket */
+.screen {
+  grid-area: screen; position: relative;
+  padding: calc(var(--u) * 2.4) calc(var(--u) * 2.2);
+  border-radius: calc(var(--u) * 3.4);
+  background: radial-gradient(ellipse 80% 75% at 50% 45%, #0c120e 0%, #070a08 60%, #030404 100%);
+  box-shadow:
+    inset 0 0 calc(var(--u) * 3) calc(var(--u) * .4) #000d,   /* the tube darkens toward its edges */
+    0 0 0 calc(var(--u) * .7) #070809,                         /* gasket */
+    0 0 0 calc(var(--u) * 1.25) #262b31,                        /* chamfer of the opening */
+    0 calc(var(--u) * -.15) 0 calc(var(--u) * 1.4) #0005,       /* top lip in shadow */
+    0 calc(var(--u) * .2) 0 calc(var(--u) * 1.4) #ffffff12;     /* bottom lip catches the light */
+}
+.screen::after {   /* reflections on the glass */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(162deg, #ffffff12 0%, #ffffff06 26%, #ffffff00 42%),
+    radial-gradient(ellipse 60% 30% at 70% 100%, #ffffff06, #ffffff00 70%);
+}
+.crt { display: block; margin: 0 auto; width: calc(var(--cell) * 24); height: calc(var(--row) * 14); opacity: var(--brt); }
+
+/* line select keys, lined up with the data lines (rows 3, 5 ... 13) */
+.lsks {
+  display: grid; grid-template-rows: repeat(14, var(--row));
+  padding: calc(var(--u) * 2.4) 0; justify-items: center; align-items: center;
+}
+.lsks.left { grid-area: lskl; }
+.lsks.right { grid-area: lskr; }
+
+/* keys: black caps with printed white legends. Function, MENU / arrow / PAGE and line select keys are flat caps
+   with small rounded corners; number and letter keys have a shallow round dish in the middle. */
+.key {
+  position: relative; appearance: none; border: 0; margin: 0; padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre-line;
+  color: var(--legend); font: 600 calc(var(--u) * 2.25) / 1.04 var(--legend-font); letter-spacing: .03em;
+  text-shadow: 0 0 calc(var(--u) * .2) #ffffff22;
+  background: linear-gradient(180deg, #1f2023 0%, #1a1b1e 100%);
+  border-radius: calc(var(--u) * .5);
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * .16) #2a2c30,          /* narrow chamfer round the flat top */
+    inset 0 calc(var(--u) * .14) 0 calc(var(--u) * .02) #ffffff1c,
+    0 0 0 calc(var(--u) * .2) #101113,                  /* the hole in the face */
+    0 calc(var(--u) * .45) calc(var(--u) * .6) #000a;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 40ms, box-shadow 40ms, background 40ms;
+}
+.key > span, .key > svg { position: relative; z-index: 1; }
+.key.down {
+  transform: translateY(calc(var(--u) * .22));
+  background: linear-gradient(180deg, #19191c 0%, #151618 100%);
+  box-shadow: inset 0 0 0 calc(var(--u) * .16) #242629, inset 0 calc(var(--u) * .2) calc(var(--u) * .4) #000a,
+              0 0 0 calc(var(--u) * .2) #101113, 0 calc(var(--u) * .12) calc(var(--u) * .2) #000a;
+}
+/* the dish: darker where its upper rim shades it, lighter toward the bottom, a thin lit lip below */
+.key.char::before, .key.round::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: var(--dish); height: var(--dish);
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 50% 78%, #26282c 0%, #1b1c1f 45%, #111214 100%);
+  box-shadow: inset 0 calc(var(--u) * .3) calc(var(--u) * .45) #000c, 0 calc(var(--u) * .12) 0 #ffffff12;
+}
+.key.char { --dish: calc(var(--u) * 5.4); border-radius: calc(var(--u) * .7); }
+.key.round { --dish: calc(var(--u) * 5.2); }
+.key:focus-visible { outline: 2px solid #6aa8ff; outline-offset: 2px; }
+.lsk { width: calc(var(--u) * 6.6); height: calc(var(--u) * 3.7); border-radius: calc(var(--u) * .6); }
+.lsk::after { content: ""; width: calc(var(--u) * 3.2); height: calc(var(--u) * .45); border-radius: calc(var(--u) * .2); background: var(--legend); box-shadow: 0 0 calc(var(--u) * .2) #ffffff22; }
+
+.keys { grid-area: keys; display: grid; row-gap: calc(var(--u) * 1.8); }
+.func { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: calc(var(--u) * 7.2); gap: calc(var(--u) * 1.8) calc(var(--u) * 1.6); }
+/* the left block is exactly two function-key columns wide, so MENU / arrows / PAGE match the keys above them */
+.lower { display: grid; grid-template-columns: calc(var(--u) * (70 / 6 * 2 + 1.6)) 1fr; column-gap: calc(var(--u) * 2.6); }
+.leftpad { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: calc(var(--u) * 7.2); gap: calc(var(--u) * 1.8) calc(var(--u) * 1.6); }
+.leftpad .wide-key { grid-column: span 3; }
+.leftpad .round { grid-column: span 2; }
+.alpha { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: calc(var(--u) * 7.2); gap: calc(var(--u) * 1.8) calc(var(--u) * 1.4); }
+/* the engraved L-shaped block round the function and MENU / arrow / PAGE keys (drawn by mcdu.js) */
+.keys { position: relative; }
+.block-frame { position: absolute; left: calc(var(--u) * -2); top: calc(var(--u) * -2); width: calc(var(--u) * 82); height: calc(var(--u) * 74.2); pointer-events: none; overflow: visible; }
+.block-frame path { fill: none; stroke-width: .22; }
+.block-frame .edge { stroke: #00000070; }
+.block-frame .lip { stroke: #ffffff14; transform: translateY(.2px); }
+.key.char { font-size: calc(var(--u) * 3.2); font-weight: 500; letter-spacing: 0; }
+.key.round { border-radius: 50%; width: calc(var(--u) * 7.2); height: calc(var(--u) * 7.2); justify-self: center; font-size: calc(var(--u) * 3.3); font-weight: 500; letter-spacing: 0; }
+.key svg { fill: currentColor; pointer-events: none; filter: drop-shadow(0 0 calc(var(--u) * .2) #ffffff22); }
+.key .arrow-v { height: calc(var(--u) * 4.4); width: calc(var(--u) * 1.32); }
+.key .arrow-h { width: calc(var(--u) * 5.4); height: calc(var(--u) * 1.62); }
+.key.stack { flex-direction: column; gap: calc(var(--u) * .45); }
+.key.small { font-size: calc(var(--u) * 2.4); }
+/* E, N, S, W: a thin white line just inside the edge of the cap */
+.key.marked::after {
+  content: ""; position: absolute; inset: calc(var(--u) * .38); pointer-events: none;
+  border: calc(var(--u) * .2) solid var(--legend); border-radius: calc(var(--u) * .4);
+  box-shadow: 0 0 calc(var(--u) * .2) #ffffff22;
+}
+
+/* BRT knob (dims this page's screen only): an ivory cap over a knurled skirt */
+.knob-cell { position: relative; display: flex; align-items: center; justify-content: center; }
+.knob {
+  width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  background:
+    radial-gradient(circle at 42% 36%, #fbf7ee 0%, #e9e2d3 34%, #d2cab9 50%, #00000000 52%),
+    repeating-conic-gradient(#d9d2c3 0deg 5deg, #aaa395 5deg 10deg);
+  box-shadow: 0 0 0 calc(var(--u) * .35) #16181b, 0 calc(var(--u) * .55) calc(var(--u) * .8) #000b,
+              inset 0 calc(var(--u) * -.35) calc(var(--u) * .4) #0005;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.knob:active { transform: rotate(-12deg); }
+/* the BRT placard: right of the knob and up, its lower edge level with the top of the knob, above the side fastener */
+.knob-cell::after {
+  content: "BRT"; position: absolute; z-index: 1;
+  left: calc(50% + var(--u) * 4.6); bottom: calc(50% + var(--u) * 2.5);
+  padding: calc(var(--u) * .5) calc(var(--u) * .75) calc(var(--u) * .45);
+  font: 600 calc(var(--u) * 1.9) / 1 var(--legend-font); color: var(--legend); letter-spacing: .06em;
+  border-radius: calc(var(--u) * .5);
+  background-color: var(--face); background-image: var(--paint);
+  box-shadow: inset 0 0 0 calc(var(--u) * .16) #00000070, 0 calc(var(--u) * .14) 0 #ffffff12;
+}
+/* side by side there is no room above the keys: put it level with the knob */
+.mcdu.wide .knob-cell::after { bottom: auto; top: 50%; transform: translateY(-50%); left: calc(50% + var(--u) * 3.6); }
+
+/* annunciators: one tall dark window per side, from the PAGE row down to the 4 row, on a plate with a screw
+   above and below. The amber legends (DSPY over FAIL, MSG over OFST) show only when lit. */
+.lamps { position: relative; height: 100%; }
+.lamps.left { grid-area: lampl; }
+.lamps.right { grid-area: lampr; }
+.plate {
+  position: absolute; left: 50%; top: calc(var(--u) * 26); width: calc(var(--u) * 6.2); height: calc(var(--u) * 30.5);
+  transform: translateX(-50%); display: flex; align-items: center; justify-content: center;
+  border-radius: calc(var(--u) * .5);
+  background-color: var(--face);
+  background-image: var(--paint), linear-gradient(180deg, #ffffff0e, #00000014);
+  box-shadow: inset 0 calc(var(--u) * .15) 0 #ffffff17, inset 0 calc(var(--u) * -.2) calc(var(--u) * .3) #0005,
+              0 0 0 calc(var(--u) * .18) #00000070, 0 calc(var(--u) * .35) calc(var(--u) * .6) #0006;
+}
+.plate .window {
+  width: calc(var(--u) * 3.4); height: calc(var(--u) * 22); display: flex; flex-direction: column;
+  border-radius: calc(var(--u) * .35);
+  background: linear-gradient(180deg, #111316 0%, #0a0b0d 100%);
+  box-shadow: inset 0 0 0 calc(var(--u) * .2) #050506, inset 0 calc(var(--u) * .5) calc(var(--u) * .8) #ffffff06,
+              0 calc(var(--u) * .12) 0 calc(var(--u) * .12) #ffffff0d;
+}
+.lamp {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  writing-mode: vertical-rl; text-orientation: upright;
+  font: 700 calc(var(--u) * 1.9) / 1 var(--legend-font); letter-spacing: calc(var(--u) * .3); color: transparent;
+}
+.lamp.on { color: #ffc95e; text-shadow: 0 0 calc(var(--u) * .45) #ffa62acc, 0 0 calc(var(--u) * 1.2) #ff9f2a88; }
+.plate .screw {   /* small cross-head screws */
+  position: absolute; left: 50%; width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); margin-left: calc(var(--u) * -.65);
+  border-radius: 50%; transform: rotate(45deg);
+  background:
+    linear-gradient(#1c1f23, #1c1f23) center / 70% calc(var(--u) * .2) no-repeat,
+    linear-gradient(#1c1f23, #1c1f23) center / calc(var(--u) * .2) 70% no-repeat,
+    radial-gradient(circle at 40% 35%, #8b9096, #4a4e54 80%);
+  box-shadow: 0 0 0 calc(var(--u) * .12) #22262b;
+}
+.plate .screw.top { top: calc(var(--u) * 1.15); }
+.plate .screw.bottom { bottom: calc(var(--u) * 1.15); }

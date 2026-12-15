@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<title>MD-11 MCDU · Setup</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --sans: "Helvetica Neue", Arial, "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
+          --mono: "DejaVu Sans Mono", Menlo, "SF Mono", Consolas, "Roboto Mono", monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0c0d0f; color: #d9dde2; font: 15px/1.55 var(--sans); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px max(18px, env(safe-area-inset-left)) 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  h1 { font-size: 24px; margin: 0; color: #fff; }
+  h2 { font-size: 18px; margin: 34px 0 8px; color: #fff; }
+  h3 { font-size: 15px; margin: 20px 0 6px; color: #fff; }
+  p, li { color: #c3c8ce; }
+  a { color: #8ab4ff; }
+  code, kbd { font: 13.5px/1.4 var(--mono); background: #181b1f; border: 1px solid #262a30; border-radius: 5px; padding: 1px 6px; color: #fff; }
+  pre { font: 13.5px/1.5 var(--mono); background: #141619; border: 1px solid #262a30; border-radius: 8px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  .back { font-size: 14px; }
+  .lead { font-size: 16px; color: #d9dde2; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+  .card { background: #15181b; border: 1px solid #262a30; border-radius: 10px; padding: 14px 16px; }
+  .card h3 { margin-top: 0; }
+  .button { display: inline-block; background: #2f5ea8; color: #fff; text-decoration: none; font-weight: 600; border-radius: 7px; padding: 9px 16px; margin: 4px 0; }
+  .button:hover { background: #3a6dbd; }
+  .note { background: #1b1a14; border: 1px solid #3a3420; border-radius: 8px; padding: 10px 14px; color: #e2d7b5; }
+  .note p { color: inherit; margin: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  td { border-top: 1px solid #23272c; padding: 8px 8px 8px 0; vertical-align: top; color: #c3c8ce; }
+  td:first-child { white-space: nowrap; font: 13px/1.5 var(--mono); color: #7df08f; padding-right: 16px; }
+  footer { margin-top: 40px; font-size: 13px; color: #7d848c; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>MD-11 MCDU: setup</h1>
+    <a class="back" href="./">← Back to the MCDU</a>
+  </header>
+  <p class="lead">The web MCDU shows and works the MCDUs of the TFDi Design MD-11 in Microsoft Flight Simulator 2024, from
+    a browser on your sim PC, a tablet or a phone. A web page can't talk to the sim by itself. A small free program, the
+    <b>bridge</b>, runs on the sim PC and connects the two.</p>
+
+  <h2>1. Install the bridge on the sim PC</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Windows</h3>
+      <a class="button" href="https://github.com/ArtemisSaber/tfdi-md11-web-mcdu/releases/latest/download/md11-web-mcdu.exe">Download md11-web-mcdu.exe</a>
+      <ol>
+        <li>Double-click it. There's nothing to install.</li>
+        <li>If Windows SmartScreen warns about an unknown program, choose <b>More info → Run anyway</b>. The program is free and isn't code-signed.</li>
+        <li>If Windows asks whether it may use the network, allow <b>private networks</b>. Tablets and phones connect that way.</li>
+        <li>Leave its window open while you fly. Close it to stop the bridge.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Linux (Proton) or macOS, or Windows with Node.js</h3>
+      <p>You need <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a> 20 or newer.</p>
+      <pre>git clone https://github.com/ArtemisSaber/tfdi-md11-web-mcdu
+cd tfdi-md11-web-mcdu
+npm ci
+node bin/md11-web-mcdu.mjs</pre>
+      <p>On Linux, <code>./install.sh --service</code> keeps it running in the background. Under Proton it finds the sim
+        by itself, from the sim's <code>SimConnect.xml</code>.</p>
+    </div>
+  </div>
+  <p>The bridge can start before the sim. It waits for the sim and the MD-11, and reconnects across flights.
+    When it starts, it shows its addresses, for example:</p>
+  <pre>this page:     http://localhost:8311/  http://192.168.1.20:8311/</pre>
+
+  <h2>2. Connect the MCDU</h2>
+  <h3>On the sim PC</h3>
+  <ol>
+    <li>Open the <a href="./">MCDU page</a>.</li>
+    <li>Tap the connection status at the top left, enter <code>localhost:8311</code> and press <b>Connect</b>.</li>
+  </ol>
+  <h3>On a tablet or phone</h3>
+  <ol>
+    <li>Use the same Wi-Fi or network as the sim PC.</li>
+    <li>Open the MCDU page, tap the connection status, and enter the sim PC's network address from the bridge window,
+      for example <code>192.168.1.20:8311</code>.</li>
+    <li><b>Chrome and Edge</b> ask to allow access to devices on your local network: allow it.</li>
+    <li><b>Safari (iPad, iPhone) and Firefox</b> may refuse to connect a secure web page to a device at home. Then open
+      the bridge's own address in the browser instead, for example <code>http://192.168.1.20:8311/</code>. The bridge
+      serves the same MCDU.</li>
+    <li>For a full-screen MCDU without the browser bar, use <b>Add to Home Screen</b> (Safari) or <b>Install app</b> (Chrome).</li>
+  </ol>
+  <p>The page remembers the address. A link with the address in it connects straight away:
+    <code>…/?bridge=192.168.1.20:8311</code>.</p>
+
+  <h2>3. Use it</h2>
+  <ul>
+    <li><b>CAPT / CTR / F/O</b> at the top picks the MCDU. Keys go to the one shown.</li>
+    <li><b>Layout</b>: the real panel, side by side for landscape screens, or the screen only.</li>
+    <li><b>BRT</b> dims this page only.</li>
+    <li>On a computer you can type: letters, digits and <code>/ . - +</code>, <kbd>Space</kbd> for SP,
+      <kbd>Backspace</kbd> for CLR, <kbd>F1</kbd>–<kbd>F6</kbd> and <kbd>F7</kbd>–<kbd>F12</kbd> for the line select
+      keys, <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Down</kbd> for NEXT PAGE, <kbd>Home</kbd> for MENU.</li>
+  </ul>
+
+  <h2>If it doesn't work</h2>
+  <table>
+    <tr><td>NO CONNECTION TO BRIDGE</td><td>The page can't reach the bridge. Check that the bridge is running, the address
+      and port (<code>8311</code>) are right, and the device is on the same network. Make sure the sim PC's firewall
+      allows the bridge on private networks. On Linux with UFW:
+      <code>sudo ufw allow from 192.168.1.0/24 to any port 8311 proto tcp</code>. In Safari or Firefox, open the
+      bridge's own address instead (see above).</td></tr>
+    <tr><td>WAITING FOR SIM</td><td>The bridge runs but can't reach MSFS. Start the sim. The bridge keeps trying.</td></tr>
+    <tr><td>WAITING FOR MD-11</td><td>The sim is running, but there's no MD-11 loaded yet. Load a flight with it.</td></tr>
+    <tr><td>Key not sent</td><td>The bridge lost the sim or the MD-11, or the network dropped. It will reconnect.</td></tr>
+  </table>
+  <div class="note"><p>Anyone who can reach the bridge's port can use the MCDUs. Run it on your home network only.</p></div>
+
+  <footer>Unofficial and free; not made by or affiliated with TFDi Design or Microsoft.
+    <a href="https://github.com/ArtemisSaber/tfdi-md11-web-mcdu" target="_blank" rel="noopener">Source code and issues</a></footer>
+</main>
+</body>
+</html>

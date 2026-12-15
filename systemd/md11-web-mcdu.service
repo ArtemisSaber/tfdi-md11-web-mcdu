@@ -1,0 +1,11 @@
+[Unit]
+Description=TFDi MD-11 web MCDU (http://localhost:8311/)
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/md11-web-mcdu
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
