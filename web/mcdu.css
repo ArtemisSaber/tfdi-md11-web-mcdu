@@ -22,6 +22,28 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
   background: #141619; border-bottom: 1px solid #22252a;
 }
 #sides { display: flex; background: #0c0d0f; border-radius: 8px; padding: 3px; gap: 2px; }
+
+/* full screen (or opened from the home screen): the MCDU gets the whole screen, and the bar slides down over it
+   from a small tab at the top edge */
+#bar-tab { display: none; }
+body.full #bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 7;
+  transform: translateY(-105%); transition: transform .18s ease; box-shadow: 0 2px 14px #000b;
+}
+body.full.bar-open #bar { transform: none; }
+body.full #bar-tab {
+  display: block; position: fixed; top: 0; left: 50%; z-index: 6; transform: translateX(-50%);
+  width: 84px; height: 22px; padding: 0 0 3px; border: 1px solid #3a4048; border-top: 0; border-radius: 0 0 11px 11px;
+  background: #23272ce6; color: #e6e9ec; font: 13px/1 var(--sans); cursor: pointer; opacity: .8;
+}
+body.full #bar-tab:hover, body.full #bar-tab:focus-visible { opacity: 1; }
+body.full.bar-open #bar-tab { opacity: 0; pointer-events: none; }
+
+/* phones: the layout menu and the setup link would push the buttons off the bar; both are on the settings page */
+@media (max-width: 560px) {
+  #bar { gap: 8px; }
+  #tools .select, #setup-link { display: none; }
+}
 #sides button, #tools button, #tools select {
   font: 600 13px/1 var(--sans); color: #aeb4bb; background: transparent; border: 0; border-radius: 6px;
   padding: 7px 11px; cursor: pointer; letter-spacing: .04em;

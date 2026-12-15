@@ -32,7 +32,7 @@
     <a id="setup-link" href="setup.html" target="_blank" rel="noopener" title="Get the bridge for your sim PC and connect">Setup</a>
     <a id="settings-link" href="settings.html" title="Settings: screen font, brightness, layout, bridge" aria-label="Settings">⚙</a>
     <button type="button" id="help-button" title="Keyboard shortcuts" aria-expanded="false">?</button>
-    <button type="button" id="fullscreen" title="Full screen">⛶</button>
+    <button type="button" id="fullscreen" title="Full screen" aria-label="Full screen">⛶</button>
   </div>
 </header>
 
@@ -71,6 +71,7 @@
     it is this same MCDU.</p>
 </div>
 
+<button type="button" id="bar-tab" title="Show the top bar" aria-label="Show the top bar" aria-controls="bar" aria-expanded="false">▼</button>
 <main id="stage"><div id="mcdu" class="mcdu"></div></main>
 <div id="toast" role="alert" hidden></div>
 <script type="module" src="mcdu.js"></script>

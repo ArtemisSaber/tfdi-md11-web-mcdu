@@ -214,12 +214,12 @@ function showStatus() {
 }
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, ms = 3500) {
     const t = $('#toast');
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+    toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 
 // ---------- bridge ----------
@@ -467,12 +467,57 @@ document.addEventListener('pointerdown', e => {
     if (!help.hidden && !e.target.closest('#help, #help-button')) { help.hidden = true; helpButton.setAttribute('aria-expanded', 'false'); }
     if (!connect.hidden && !e.target.closest('#connect, #status')) showConnect(false);
 });
-const fs = $('#fullscreen');
-if (!document.fullscreenEnabled) fs.hidden = true;
-fs.addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
-    fs.blur();
+// ---------- full screen ----------
+// The Fullscreen API, or Safari's older prefixed one (iPad). Safari on iPhone has neither for pages: there the button
+// explains Add to Home Screen, which opens the MCDU without the browser's bars.
+const fsButton = $('#fullscreen'), bar = $('#bar'), barTab = $('#bar-tab');
+const fsElement = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+const fsAvailable = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+function toggleFullscreen() {
+    const root = document.documentElement;
+    if (fsElement()) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document)?.catch?.(() => {});
+    else if (root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => toast('The browser refused full screen.'));
+    else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+    else toast('This browser can\'t show pages full screen. In Safari, tap Share → Add to Home Screen, then open the MCDU '
+        + 'from its icon: it opens without the browser\'s bars.', 9000);
+}
+fsButton.hidden = installed && !fsAvailable;     // opened from the home screen on iPhone: already as full as it gets
+fsButton.addEventListener('click', () => { toggleFullscreen(); fsButton.blur(); });
+
+// In full screen the bar hides; the tab at the top edge shows it for a while.
+let barTimer;
+function showBar(open) {
+    document.body.classList.toggle('bar-open', open);
+    barTab.setAttribute('aria-expanded', String(open));
+    clearTimeout(barTimer);
+    if (open) barTimer = setTimeout(hideBarIfIdle, 4000);
+}
+// it stays while a panel is open, the layout list is open, or a mouse is over it (not :hover: that sticks after a tap)
+let barMouse = false;
+bar.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') barMouse = true; });
+bar.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') barMouse = false; });
+function hideBarIfIdle() {
+    if (!help.hidden || !connect.hidden || document.activeElement === layoutSelect || barMouse) {
+        barTimer = setTimeout(hideBarIfIdle, 2000);
+    } else showBar(false);
+}
+function onFullscreen() {
+    const full = !!fsElement() || installed;
+    document.body.classList.toggle('full', full);
+    fsButton.title = fsElement() ? 'Leave full screen' : 'Full screen';
+    fsButton.setAttribute('aria-label', fsButton.title);
+    fsButton.setAttribute('aria-pressed', String(!!fsElement()));
+    showBar(false);
+}
+document.addEventListener('fullscreenchange', onFullscreen);
+document.addEventListener('webkitfullscreenchange', onFullscreen);
+barTab.addEventListener('click', () => showBar(true));
+bar.addEventListener('pointerdown', () => { if (document.body.classList.contains('bar-open')) showBar(true); });
+document.addEventListener('pointerdown', e => {
+    if (document.body.classList.contains('bar-open') && !e.target.closest('#bar, #bar-tab, #help, #connect')) showBar(false);
 });
+onFullscreen();
 
 // Settings changed on the settings page (settings.html): in another tab, or in this one before coming back to a
 // page the browser kept in its back/forward cache. Apply what changed.

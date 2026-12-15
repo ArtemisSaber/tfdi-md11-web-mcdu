@@ -61,6 +61,7 @@ sudo ufw allow from 192.168.1.0/24 to any port 8311 proto tcp
 - **Layout:** *MCDU* is the real panel's shape. *Side by side* puts the keys next to the screen for a landscape tablet or a second monitor. *Screen only* shows the display and line select keys. *Auto* picks MCDU or side by side to fit the window.
 - **BRT knob:** tap it, or scroll on it, to dim this page's screen. It doesn't change the cockpit.
 - **Lamps:** DSPY, FAIL, MSG and OFST light as in the cockpit.
+- **Full screen (⛶):** the MCDU fills the whole screen and the top bar slides away. The tab at the top edge brings the bar back for a few seconds. Safari on iPhone can't show pages full screen, so there the button explains *Add to Home Screen*; opened from its icon, the MCDU runs without the browser bars and also hides the bar behind the tab.
 - **Settings (⚙):** the settings page (`web/settings.html`) picks the screen font, *raster* (dot matrix) or *vector* (smooth strokes), with a live preview of each, and the screen effect, *CRT* or *flat*. It also sets the brightness, the layout, the MCDU to open with and the bridge address, and can test the connection. Settings are kept in the browser, and an MCDU open in another tab follows changes at once.
 
 Keyboard, with the page focused:
